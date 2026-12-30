@@ -221,7 +221,7 @@ void func_8001B050(enum UpdateFlags arg0) { // update from flags
         func_80023A9C();
     }
     if (arg0 & UPDATE_MOBYS) {
-        if (D_800670F0 != 0) {
+        if (D_800670F0 != nullptr) {
             D_800670F0();
         }
     }
@@ -229,7 +229,7 @@ void func_8001B050(enum UpdateFlags arg0) { // update from flags
         func_8002A07C();
     }
     if (arg0 & UPDATE_PARTS) {
-        if (D_800670F8 != 0) {
+        if (D_800670F8 != nullptr) {
             D_800670F8(D_80067018);
         }
         func_800504A8();
