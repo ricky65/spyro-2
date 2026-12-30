@@ -6,7 +6,77 @@
 #include "init.h"
 #include "cheat.h"
 
-INCLUDE_ASM("asm/nonmatchings/update", func_800159C8);
+
+void func_800175A4(void);
+void func_8001B050(enum UpdateFlags);
+
+// https://decomp.me/scratch/LFYzv
+//INCLUDE_ASM("asm/nonmatchings/update", func_800159C8);
+void func_800159C8(void) {
+    int *inputStatePtr = &D_800683A4;
+    int isDemoMode;
+    int *timeLimitPtr;
+
+    if ((*inputStatePtr & 0x100) != 0) {
+        D_8006768C = 0x5A;
+    }
+
+    D_80067008++;
+
+    func_8001B050(0x7B);
+
+    if ((*inputStatePtr & 0x800) != 0 ||
+        g_Pad.controllerType < 2) {
+        if (D_80067100 == 0 &&
+            D_8006701C == 0 &&
+            D_80066F68 == 0 &&
+            g_Spyro.m_Timer >= 0 &&
+            D_800681C8 == 0) {
+            func_800175A4();
+        }
+    }
+
+    if (D_80067100 != 0) {
+        func_800539A8();
+    }
+
+    isDemoMode = D_80067024;
+
+    if (isDemoMode != 1) {
+        return;
+    }
+
+    timeLimitPtr = D_80066F28;
+
+    if (D_80067008 >= *timeLimitPtr - 0x12) {
+        if (D_80066F68 == 0) {
+            D_80066F68 = 0x10;
+        }
+
+        if (D_80067008 >= *timeLimitPtr - 0x12) {
+            if (D_80066F68 != 0) {
+                D_80066F68 += 0x10;
+
+                if (D_80066F68 >= 0x100) {
+                    D_80067178 = isDemoMode;
+                }
+            }
+        }
+    }
+
+    if (D_80067178 != 0) {
+        if (D_80066F68 < 0x100) {
+            func_8004D810();
+        }
+
+        func_8004C484();
+        func_80019230(0x11);
+
+        g_DrawUpdateState.field_10 = 0;
+        D_80066EEC = 0;
+        D_800698BB = D_800670E4;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/update", func_80015BE4);
 
