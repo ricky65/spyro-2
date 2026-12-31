@@ -1966,7 +1966,236 @@ void func_80019230(int arg0) {
     D_80068304 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/update", func_80019364);
+// https://decomp.me/scratch/0uHqs
+//INCLUDE_ASM("asm/nonmatchings/update", func_80019364);
+void func_80019364(void) {
+    short imageRect[4];
+    short *processedFlagPtr;
+    short sourceValue;
+
+    int loadingState;
+    int loadingSubstate;
+    int *loadingStatePtr;
+    int *loadingModePtr;
+    unsigned char *savedStateBytePtr;
+
+    int sourceOffset;
+    int recordAddress;
+    int recordEndAddress;
+    int flagValue;
+
+    loadingState = g_DrawUpdateState.field_04;
+
+    switch (loadingState) {
+    case 0:
+        if (g_DrawUpdateState.field_00 == 0) {
+            func_80013810(
+                D_800682D8,
+                D_80011110 + D_800670C4,
+                0x16800,
+                wadHeader.titleMdls.offset +
+                    g_DrawUpdateState.field_08 * 0x16800 +
+                    D_80067118 * 0x195000
+            );
+
+            imageRect[0] = 0x200;
+            imageRect[1] = 0;
+            imageRect[2] = 0x180;
+            imageRect[3] = 0x78;
+
+            func_800559F8(imageRect, D_80011110 + D_800670C4);
+            func_800557E4(0);
+        }
+
+        g_DrawUpdateState.field_00++;
+
+        if (g_DrawUpdateState.field_00 == 11 &&
+            D_80063278[g_DrawUpdateState.field_08] != 0) {
+            while (D_80066EEC < 2) {
+                func_8001D658();
+            }
+
+            while (D_80067E04 >= 0) {
+                func_titlescreen_and_loading_800709FC();
+            }
+        }
+
+        if (g_DrawUpdateState.field_00 <= 0xD) {
+            return;
+        }
+
+        g_DrawUpdateState.field_04++;
+        break;
+
+    case 1:
+        if (D_800698BC == 0xFF) {
+            func_80013810(
+                D_800682D8,
+                D_80011110,
+                wadHeader.cutscene[0].lvl.size,
+                wadHeader.cutscene[0].lvl.offset
+            );
+            g_DrawUpdateState.field_08 = 0x12;
+        } else if (D_80067178 != 0 && g_DrawUpdateState.field_08 == 0x11) {
+            while (D_80066EEC < 2) {
+                func_8001D658();
+            }
+
+            func_titlescreen_and_loading_80077374(0);
+        } else {
+            if (D_80066F90 < 0x46) {
+                while (D_80066EEC >= 0) {
+                    func_8001D658();
+                }
+            } else {
+                while (D_80066EEC < 5) {
+                    func_8001D658();
+                }
+
+                while (func_80013690() != 0) {
+                }
+
+                D_8006B290 = func_titlescreen_and_loading_8006FA98(
+                    D_8006B28C
+                );
+                func_8001C5EC();
+            }
+        }
+
+        loadingStatePtr = &g_DrawUpdateState.field_04;
+        (*loadingStatePtr)++;
+        break;
+
+    case 2:
+        loadingSubstate = g_DrawUpdateState.field_08;
+
+        switch (loadingSubstate) {
+        case 0:
+        case 3:
+        case 5:
+        case 9:
+        case 13:
+            loadingModePtr = &g_DrawUpdateState.field_30;
+
+            if (*loadingModePtr == 2) {
+                func_8001AC40(1);
+                break;
+            } else {
+                func_800171BC();
+            }
+
+            if (*loadingModePtr == 1) {
+                g_DrawUpdateState.field_10 = 1;
+            }
+            break;
+
+        case 1:
+            func_titlescreen_and_loading_80073E48(2);
+            break;
+
+        case 2:
+            func_titlescreen_and_loading_80073E48(3);
+            break;
+
+        case 4:
+            func_titlescreen_and_loading_80073E48(4);
+            break;
+
+        case 6:
+            func_titlescreen_and_loading_80073E48(5);
+            break;
+
+        case 7:
+            func_titlescreen_and_loading_80073E48(6);
+            break;
+
+        case 8:
+            func_titlescreen_and_loading_80073E48(7);
+            break;
+
+        case 10:
+            if (D_80066F90 == 0x2E) {
+                func_800171BC();
+            } else {
+                func_titlescreen_and_loading_80073E48(8);
+            }
+            break;
+
+        case 11:
+            func_titlescreen_and_loading_80073E48(9);
+            break;
+
+        case 12:
+            func_titlescreen_and_loading_80073E48(10);
+            break;
+
+        case 14:
+            if (D_80066F90 == 0x42) {
+                func_800171BC();
+            } else {
+                func_titlescreen_and_loading_80073E48(0xB);
+            }
+            break;
+
+        case 15:
+            processedFlagPtr = &D_80064706;
+
+            if (*processedFlagPtr == 0) {
+                flagValue = 1;
+
+                recordAddress = (int)processedFlagPtr - 0x94;
+                sourceOffset = 0;
+                recordEndAddress = (int)processedFlagPtr + 8;
+
+                do {
+                    sourceValue = *(short *)((char *)&D_80064670 + sourceOffset);
+
+                    if (sourceValue != 0) {
+                        if (*(short *)recordAddress == flagValue) {
+                            D_800670CC += sourceValue;
+                        } else if (*(short *)recordAddress == 0) {
+                            *(short *)recordAddress = flagValue;
+                        }
+                    }
+
+                    recordAddress += 4;
+                    sourceOffset += 4;
+                } while (recordAddress < recordEndAddress);
+
+                D_80064706 = 1;
+            }
+
+            func_titlescreen_and_loading_80073E48(0xC);
+            break;
+
+        case 16:
+            func_800171BC();
+            break;
+
+        case 17:
+            if (D_80067178 == 0) {
+                func_800171BC();
+            } else {
+                func_8001AAA4();
+            }
+            break;
+
+        case 18:
+            D_guidebook_8006D2B8();
+
+            savedStateBytePtr = &D_800698BC;
+            *savedStateBytePtr = D_80066F90;
+
+            func_80019230(0);
+
+            D_80066EEC = 0;
+            D_80066F90 = *savedStateBytePtr;
+            *savedStateBytePtr = 0;
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/update", func_80019928);
 

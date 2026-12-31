@@ -215,13 +215,6 @@ extern int D_800676A0;
 extern int D_800676D4;
 
 
-/* 0x800677xx */
-
-extern int D_80067718;
-extern int D_80067720;
-extern int D_80067724;
-
-
 /* 0x80067Exx */
 
 extern int D_80067E00;

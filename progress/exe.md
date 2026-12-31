@@ -336,15 +336,15 @@
 <!-- update.c -->
 - [x] func_800159C8
 - [ ] func_80015BE4
-- [ ] func_800161C8
-- [ ] func_80016328
+- [x] func_800161C8
+- [x] func_80016328
 - [x] func_80017164
 - [x] func_800171BC
 - [x] func_8001722C
 - [x] func_800175A4
 - [x] func_800176A4
 - [x] func_80019230
-- [ ] func_80019364
+- [x] func_80019364
 - [ ] func_80019928
 - [ ] func_80019C40
 - [x] func_8001A290
