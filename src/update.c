@@ -80,7 +80,65 @@ void func_800159C8(void) {
 
 INCLUDE_ASM("asm/nonmatchings/update", func_80015BE4);
 
-INCLUDE_ASM("asm/nonmatchings/update", func_800161C8);
+// https://decomp.me/scratch/vIPgv
+//INCLUDE_ASM("asm/nonmatchings/update", func_800161C8);
+void func_800161C8(void) {
+    int outerIndex;
+    int innerIndex;
+    int fillValue;
+    int *countPtr;
+    unsigned char **bufferPtr;
+    unsigned char *objectData;
+
+    int pad[4]; /* Preserves the matching 0x28-byte stack frame. */
+
+    outerIndex = 0;
+
+    if (D_80066FE4 > 0) {
+        fillValue = 0x5E;
+        countPtr = (int *)&D_80067050;
+        bufferPtr = (unsigned char **)&D_80067058;
+
+        do {
+            innerIndex = 0;
+
+            if (*countPtr > 0) {
+                do {
+                    (*bufferPtr)[innerIndex] = fillValue;
+                    innerIndex++;
+                } while (innerIndex < *countPtr);
+            }
+
+            countPtr++;
+            bufferPtr++;
+            outerIndex++;
+        } while (outerIndex < D_80066FE4);
+    }
+
+    if (D_80067120 != D_800670DC &&
+        ((unsigned char *)D_80066F78)[0x3D] != D_800670DC) {
+        D_8006711C = 0;
+
+        ((unsigned char *)D_80066F78)[0x40] = 0xF2;
+        ((unsigned char *)D_80066F78)[0x3D] = D_800670DC;
+        ((unsigned char *)D_80066F78)[0x3F] = 0;
+
+        func_80037C80(D_80066F78);
+    }
+
+    D_80066F48 = -1;
+    D_800681C8 = 0;
+
+    objectData = *(unsigned char **)D_80066F78;
+
+    D_80066FBC = 0;
+    D_80066F5C = -1;
+    D_80067100 = 0;
+
+    if (objectData[5] == 2) {
+        g_Spyro.m_0x20C = 0x10000002;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/update", func_80016328);
 

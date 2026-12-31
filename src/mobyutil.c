@@ -55,7 +55,7 @@ int func_80037BB0(Vector3D *pPoint) {
 // https://decomp.me/scratch/W7wWm
 //INCLUDE_ASM("asm/nonmatchings/mobyutil", func_80037C80);
 
-void func_80037C80(void) {
+void func_80037C80(Moby* arg0) {
 
 }
 
