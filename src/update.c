@@ -2465,7 +2465,199 @@ void func_8001A290(void) {
     D_80068304 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/update", func_8001A2FC);
+// https://decomp.me/scratch/dcuMh
+//INCLUDE_ASM("asm/nonmatchings/update", func_8001A2FC);
+void func_8001A2FC(void) {
+    Vector3D cameraDelta;
+
+    switch (g_DrawUpdateState.field_04) {
+        case 0: {
+            int *counter;
+            int count;
+
+            if (D_80066EEC <= 0) {
+                func_8001D658();
+            }
+
+            g_Spyro.m_Position.z -= 0x118;
+            func_8002E304();
+
+            counter = &g_DrawUpdateState.field_00;
+            count = *counter;
+
+            if (count < 0x10) {
+                *counter = count + 1;
+                D_80066F68 = (count + 1) << 3;
+                break;
+            }
+
+            func_8004C484();
+
+            D_80069941 = 0;
+            D_80069942 = 0;
+            D_80069943 = 0;
+            D_800699B5 = 0;
+            D_800699B6 = 0;
+            D_800699B7 = 0;
+
+            func_8004D158(0x1C000);
+
+            while (D_80066EEC < 2) {
+                func_8001D658();
+            }
+
+            if (D_80066F54 == 0) {
+                if (D_8006B08C == 0) {
+                    func_80019230(6);
+                    break;
+                }
+            }
+
+            if (D_80066F54 == 9) {
+                if (D_8006B098 == 0) {
+                    func_80019230(10);
+                    break;
+                }
+            }
+
+            g_DrawUpdateState.field_04 = 1;
+            g_DrawUpdateState.field_00 = 0;
+            D_800670C8 = 1;
+            break;
+        }
+
+        case 1:
+        case 2:
+            func_titlescreen_and_loading_80072F9C();
+            break;
+
+        case 3:
+            while (D_80066EEC >= 0) {
+                func_8001D658();
+            }
+
+            D_800670C8 = 1;
+            g_DrawUpdateState.field_04 = 4;
+            g_DrawUpdateState.field_00 = 0;
+            break;
+
+        case 4: {
+            /* State counter */
+            int *counter;
+            int count;
+            int nextCount;
+
+            /* Spyro initialisation and camera */
+            int positionZ;
+            int initAngle;
+            int angle;
+
+            /* Resource lookup */
+            int tableOffset;
+            int resourceOffset;
+            int sourceOffset;
+            int resourceSize;
+
+            /* Pointers */
+            unsigned char *anglePtr;
+            char *resource;
+            
+            counter = &g_DrawUpdateState.field_00;
+            count = *counter;
+            nextCount = count + 1;
+
+            if (count == 0) {
+                func_8001B3C8(&D_80067414, 0, 0x248);
+                func_8001B3C8(&unsavedData, 0, 0x248);
+
+                func_80030A6C();
+                func_8001C734(D_8006B294);
+
+                anglePtr = &g_Spyro.m_Rotation_0x0C.yaw;
+
+                initAngle = g_Spyro.m_Vector_0x64.z;
+                positionZ = g_Spyro.m_Position.z;
+
+                initAngle >>= 4;
+                positionZ -= 0x164;
+
+                *anglePtr = initAngle;
+                g_Spyro.m_Position.z = positionZ;
+
+                func_8004C0C8(
+                    &D_80067414,
+                    &g_Spyro.m_Position,
+                    initAngle & 0xFF,
+                    anglePtr
+                );
+
+                g_Spyro.m_Position.z += 0x164;
+
+                func_800351D8(6);
+
+                g_Spyro.m_Position.z += 0x3000;
+
+                tableOffset = D_80060140[D_80066F54] << 3;
+
+                resourceOffset =
+                    *(int *)((char *)&D_80064DE4 + tableOffset);
+
+                resourceSize =
+                    *(unsigned short *)((char *)&D_80064DEA + tableOffset);
+
+                sourceOffset =
+                    *(unsigned short *)((char *)&D_80064DE8 + tableOffset);
+
+                resource = (char *)D_80066D44 + resourceOffset;
+
+                func_80012C1C(
+                    resource,
+                    resource + sourceOffset,
+                    resourceSize
+                );
+
+                count = *counter;
+                nextCount = count + 1;
+            }
+
+            *counter = nextCount;
+            
+            if (nextCount < 9) {
+                D_80066F68 = (8 - nextCount) << 5;
+            }
+
+            g_Spyro.m_0x20C = 0x10000002;
+            func_8002A07C();
+
+            VecSub(
+                &cameraDelta,
+                &g_Spyro.m_Position,
+                &g_Camera.m_Position
+            );
+
+            g_Camera.m_Rotation.x = 0;
+
+            angle = VecMagnitude(&cameraDelta, 0);
+
+            g_Camera.m_Rotation.y =
+                -Atan2(angle, cameraDelta.z, 1);
+
+            g_Camera.m_Rotation.z =
+                Atan2(cameraDelta.x, cameraDelta.y, 1);
+
+            angle = func_8003EE84(&g_Spyro.m_Position, 0x4000);
+
+            if (g_Spyro.m_Position.z - angle < 0x1A4) {
+                D_800681C8 = 0;
+            }
+
+            break;
+        }
+
+        default:
+            break;
+    }
+}
 
 // https://decomp.me/scratch/bUmyL
 //INCLUDE_ASM("asm/nonmatchings/update", func_8001A6F8);

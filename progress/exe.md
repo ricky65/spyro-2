@@ -348,7 +348,7 @@
 - [ ] func_80019928
 - [x] func_80019C40
 - [x] func_8001A290
-- [ ] func_8001A2FC
+- [x] func_8001A2FC
 - [x] func_8001A6F8
 - [ ] func_8001A79C
 - [x] func_8001A910
