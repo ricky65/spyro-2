@@ -144,6 +144,7 @@ extern int D_80067008;
 extern int D_80067018; // Frame timer countdown.
 extern int D_8006701C;
 extern int D_8006703C;
+extern int D_80067044;
 extern unsigned char D_8006704C;
 extern int D_80067050[2];
 extern unsigned char *D_80067058[2];

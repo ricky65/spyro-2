@@ -2776,7 +2776,54 @@ void func_8001A9B0(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/update", func_8001AAA4);
+// https://decomp.me/scratch/4drl9
+//INCLUDE_ASM("asm/nonmatchings/update", func_8001AAA4);
+void func_8001AAA4(void) {
+    int *sparxPtr;
+    unsigned char *savedFlagPtr;
+    unsigned char savedFlag;
+
+    D_800681C8 = 0xB;
+
+    D_80067024 = 0;
+    D_80067178 = 0;
+    D_80067044 = 0;
+    D_80067100 = 0;
+    D_8006701C = 0;
+
+    func_8004D158(0x1C000);
+
+    // Clear the main game-state structures.
+    func_8001B3C8(&D_80067E00, 0, 0x84);
+    func_8001B3C8(&D_8006765C, 0, 0x7C);
+    func_8001B3C8(&g_Spyro, 0, 0x2C4);
+    func_8001B3C8(&D_800698D0, 0, 0x1C);
+    func_8001B3C8(&D_8006AA1C, 0, 0x130);
+    func_8001B3C8(&g_Camera, 0, 0x1F4);
+
+    // Preserve the current Sparx hitpoint value.
+    sparxPtr = &D_80061A8C;
+
+    g_Spyro.m_0x264 = -1;
+    g_Spyro.m_0x26C = -1;
+    g_Spyro.m_Timer = *sparxPtr;
+
+    func_8001B3C8(&D_80067414, 0, 0x248);
+    func_8001B3C8(&unsavedData, 0, 0x248);
+
+    // Preserve the superflame flag while clearing the surrounding state.
+    savedFlagPtr = &D_800698BB;
+    savedFlag = *savedFlagPtr;
+
+    func_8001B3C8((savedFlagPtr - 3), 0, 0x18);
+
+    *savedFlagPtr = savedFlag;
+
+    // Restore the default Sparx structure.
+    func_8001B40C(sparxPtr, (int *)&D_80061AB4, 0x28);
+
+    func_80059D5C(func_8001C2D8());
+}
 
 // https://decomp.me/scratch/IrXxG
 //INCLUDE_ASM("asm/nonmatchings/update", func_8001AC20);
