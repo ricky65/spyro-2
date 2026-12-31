@@ -140,7 +140,497 @@ void func_800161C8(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/update", func_80016328);
+// https://decomp.me/scratch/h1DT8
+//INCLUDE_ASM("asm/nonmatchings/update", func_80016328);
+void func_80016328(void) {
+    Moby *state3Effect;
+    int *state3EffectData;
+
+    Moby *state4Effect;
+    int *state4EffectData;
+
+    Moby *state4LateEffect;
+
+    unsigned char *tableEntry;
+
+    Moby *moby;
+
+    Vector3D spawnOffset;
+    Vector3D effectPosition;
+
+    int updateState;
+    unsigned int stateTimer;
+    unsigned int frameOffset;
+    int randomOffset;
+    int entryIndex;
+    int threshold;
+
+    /*
+     * Check whether the current text/resource state needs updating.
+     */
+    if (D_80067120 != D_800670DC) {
+        if (D_8006703C == 0xFF) {
+            if (D_80066F78->animationState.nextId != D_80067120) {
+                D_8006711C = 0;
+                D_80066F78->animationProgress = 0xF2;
+                D_80066F78->animationState.nextId =
+                    (unsigned char)D_80067120;
+                D_80066F78->animationState.nextFrame = 0;
+
+                func_80037C80(D_80066F78);
+            }
+        } else if (
+            D_80066F78->animationState.nextId != D_80067120 &&
+            D_8006831C == 2 &&
+            (unsigned int)(D_800682F4 - 6) < 2
+        ) {
+            D_8006711C = 0;
+            D_80066F78->animationProgress = 0xF2;
+            D_80066F78->animationState.nextId =
+                (unsigned char)D_80067120;
+            D_80066F78->animationState.nextFrame = 0;
+
+            func_80037C80(D_80066F78);
+        } else if (
+            D_80066F78->animationState.nextId == D_80067120 &&
+            (D_8006831C != 2 ||
+             (unsigned int)(D_800682F4 - 6) >= 2)
+        ) {
+            if (D_80066F78->animationState.nextId != D_800670DC) {
+                D_8006711C = 0;
+                D_80066F78->animationProgress = 0xF2;
+                D_80066F78->animationState.nextId =
+                    (unsigned char)D_800670DC;
+                D_80066F78->animationState.nextFrame = 0;
+
+                func_80037C80(D_80066F78);
+            }
+        }
+    }
+
+    D_80067100 = 1;
+
+    updateState = D_80067134;
+
+    if (updateState == 0) {
+        if ((D_80067130 += D_80067018) >= 0x3C) {
+            if (D_80067130 >= 0x4C) {
+                D_80067130 = 0;
+                D_80067134 = 1;
+            }
+        }
+    } else if (updateState == 1) {
+        if (D_8006713C != 0) {
+            D_80067130 += D_80067018;
+
+            if (D_80066F08 == 0 &&
+                (D_800683A4 & 0x5000) != 0) {
+                func_80050720(
+                    g_SoundTablePtr->pauseMove,
+                    0,
+                    0
+                );
+
+                D_80067130 = 0;
+                D_80066F48 = 1 - D_80066F48;
+            }
+
+            if ((D_800683A4 & 0x840) != 0 ||
+                (D_80066F08 != 0 && (D_800683A4 & 0x810) != 0)) {
+                if (D_80066F08 != 0) {
+                    func_80050720(
+                        g_SoundTablePtr->pauseExit,
+                        0,
+                        0x80
+                    );
+
+                    D_80067134 = 2;
+                    D_80067130 = 0;
+                } else {
+                    func_8003A568(D_80066F78);
+
+                    if (D_8006713C != 0) {
+                        func_80015BE4(
+                            D_80066F78,
+                            D_800670DC,
+                            D_80067120
+                        );
+
+                        if (D_80066F10 == 0) {
+                            D_80066F48 = -1;
+                        }
+                    } else {
+                        func_80050720(
+                            g_SoundTablePtr->pauseExit,
+                            0,
+                            0x80
+                        );
+
+                        D_80067134 = 2;
+                        D_80067130 = 0;
+                    }
+                }
+            }
+        } else {
+            if (D_80066F7C != 0 &&
+                (D_800683A4 & 0x850) != 0) {
+                if (D_80066F10 != 0) {
+                    D_8006713C = 1;
+                } else if (D_80066FE8 != -1) {
+                    func_8003A568(D_80066F78);
+
+                    func_80015BE4(
+                        D_80066F78,
+                        D_800670DC,
+                        D_80067120
+                    );
+                } else {
+                    func_80050720(
+                        g_SoundTablePtr->pauseExit,
+                        0,
+                        0x80
+                    );
+
+                    D_80067134 = 2;
+                    D_80067130 = 0;
+                }
+            } else if (D_80067094 != 0) {
+                if ((D_800683A4 & 0x840) != 0) {
+                    D_800670A0 += 3;
+
+                    if (D_800670A0 >= D_8006706C) {
+                        D_80067098 = D_80066EF4;
+                    } else {
+                        D_80067098 = D_8006ABA8[D_800670A0];
+                    }
+
+                    D_80067094 = 0;
+                }
+            } else {
+                if (D_80067138 != 0) {
+                    D_80067130 += 2;
+
+                    D_80066EF0 =
+                        (D_80067130 * D_80066EF4) / D_80066F64;
+
+                    if ((D_800683A4 & 0x840) != 0) {
+                        D_80067138 = 0;
+                        D_80068300 = 1;
+
+                        if (D_800670B8 < 5) {
+                            D_800670A0 = 5;
+                        } else if (D_800670B8 < 8) {
+                            D_800670A0 = 8;
+                        } else if (D_800670B8 < 0xB) {
+                            D_800670A0 = 0xB;
+                        }
+
+                        if (D_8006706C <= D_800670A0) {
+                            D_80067098 = D_80066EF4;
+                        } else {
+                            D_80067098 = D_8006ABA8[D_800670A0];
+                        }
+                    }
+                } else {
+                    if ((D_80066EF0 += 3,
+                         (D_800683A4 & 0x840) != 0)) {
+                        D_80066EF0 = D_80067098;
+                    }
+                }
+
+                if (D_80066EF0 >= D_80066EF4) {
+                    D_80066EF0 = D_80066EF4;
+                    D_80066F7C = 1;
+                } else if (D_80066EF0 >= D_80067098) {
+                    D_80066EF0 = D_80067098;
+                    D_80067094 = 1;
+                } else if (D_8006714C != 0) {
+                    threshold = D_8006ABAA[D_800670B8];
+
+                    if (D_80066EF0 >= threshold) {
+                        D_80066EF0 = threshold - 1;
+                    }
+                }
+            }
+        }
+    } else if (updateState == 2) {
+        if (D_80067130 == 0) {
+            func_8003A568(D_80066F78);
+
+            if (D_80066FBC != 0 && D_80066F94 == 0) {
+                func_8003CAFC();
+            }
+        }
+
+        if ((D_80067130 += D_80067018) >= 0x18) {
+            if (D_80066F94 != 0) {
+                if (D_80066F94 == 0x71) {
+                    D_80067134 = 3;
+                } else {
+                    D_80067134 = 4;
+                }
+
+                D_80067130 = 0;
+
+                if (D_80066F5C != 0) {
+                    D_80066F5C = 4;
+                } else {
+                    D_80066F5C = 3;
+                }
+
+                VecCopy(
+                    &g_Camera.m_0x60,
+                    &g_Spyro.m_Position
+                );
+
+                g_Camera.m_0x6C = g_Spyro.m_Vector_0x64.z;
+
+                func_8001ECCC(
+                    &g_Camera.m_0x170,
+                    (CameraPosition *)((char *)&D_8006163C +
+                        D_80066F5C * 0x14),
+                    0
+                );
+
+                func_8001EE18(
+                    &g_Camera.m_CameraPositions[0].pos,
+                    &g_Camera.m_Position,
+                    &g_Spyro.m_Position
+                );
+
+                func_8001EFA8(
+                    &g_Camera.m_CameraPositions[0],
+                    &g_Camera.m_CameraPositions[0]
+                );
+
+                func_8001ECCC(
+                    &g_Camera.m_CameraPositions[2],
+                    &g_Camera.m_CameraPositions[0],
+                    0
+                );
+            } else if (D_80066FBC != 0) {
+                D_80067134 = 5;
+                D_80067130 = 0;
+            } else {
+                func_800161C8();
+            }
+        }
+    } else if (updateState == 3) {
+        stateTimer = D_80067130 + 1;
+        D_80067130 = stateTimer;
+
+        if (stateTimer == 0x1E) {
+            state3Effect = D_800670B4(D_80066F94, D_80066F78);
+
+            state3EffectData = (int *)state3Effect->mobyTag;
+
+            spawnOffset.x = 0x80;
+            spawnOffset.y = 0x180;
+            spawnOffset.z = 0x180;
+
+            if (D_80066F5C == 4) {
+                spawnOffset.y = -0x180;
+            }
+
+            state3Effect->state = 1;
+            state3Effect->colour.r = 2;
+            state3Effect->angle.roll = 0x20;
+
+            moby = D_80066F78;
+            state3Effect->unknown = -1;
+
+            func_80041538(moby, 4);
+
+            VecRotateByMatrix(
+                &D_80066F78->rotationMatrix,
+                &spawnOffset,
+                &spawnOffset
+            );
+
+            VecAdd(
+                &state3Effect->position,
+                &spawnOffset,
+                &D_80066F78->position
+            );
+
+            VecSub(
+                &spawnOffset,
+                &g_Spyro.m_Position,
+                &state3Effect->position
+            );
+
+            VecDivide(
+                (Vector3D *)state3EffectData,
+                &spawnOffset,
+                0x64
+            );
+
+            state3EffectData[2] = 0x54;
+            ((unsigned char *)state3EffectData)[0xC] = 0xFF;
+
+            ((unsigned char *)state3EffectData)[0xD] =
+                (unsigned char)(func_80059D2C() & 0x3F);
+
+            func_80050648(state3Effect, 0, 0);
+
+            D_800670FC(4, 0xC, state3Effect, 3);
+        } else if (stateTimer == 0x64 && D_80067164 == 0) {
+            D_800676D4 = 1;
+        } else if (D_80067130 == 0x8C) {
+            func_8003CAFC();
+
+            if (stateTimer != 0xD2) {}
+        } else if (D_80067130 == 0x96) {
+            entryIndex = D_80066F54;
+
+            if (entryIndex >= 0x16) {
+                if ((D_80066FF0 & D_80066E72[entryIndex]) != 0) {
+                    D_8006B264[entryIndex] = 1;
+                    D_80066FF4 = 1;
+                }
+            }
+        } else if (D_80067130 >= 0xD2) {
+            func_800161C8();
+        }
+    } else if (updateState == 4) {
+        stateTimer = D_80067130 + 1;
+        frameOffset = D_80067130 - 0x13;
+        D_80067130 = stateTimer;
+
+        if (frameOffset < 0x3DU) {
+            effectPosition.x =
+                (((D_80066F78->position.x * 7) +
+                  (g_Spyro.m_Position.x * 9)) >> 4);
+
+            effectPosition.y =
+                (((D_80066F78->position.y * 7) +
+                  (g_Spyro.m_Position.y * 9)) >> 4);
+
+            effectPosition.z = g_Spyro.m_Position.z + 0x1C0;
+
+            func_800328E8(&effectPosition);
+
+            if (D_80067130 < 0x48) {
+                state4Effect = D_800670B4(0x81, D_80066F78);
+
+                if (state4Effect != 0) {
+                    state4EffectData = (int *)state4Effect->mobyTag;
+
+                    if (D_80067130 == 0x14) {
+                        func_80050720(
+                            g_SoundTablePtr->unk20,
+                            0,
+                            0x80
+                        );
+                    }
+
+                    randomOffset = (func_80059D2C() & 0x1FF) + 0x80;
+                    state4Effect->position.x = randomOffset;
+
+                    if ((randomOffset & 1) != 0) {
+                        state4Effect->position.x = -randomOffset;
+                    }
+
+                    randomOffset =
+                        (func_80059D2C() & 0x7FF) + 0x80;
+                    state4Effect->position.y = randomOffset;
+
+                    if ((randomOffset & 1) != 0) {
+                        state4Effect->position.y = -randomOffset;
+                    }
+
+                    state4Effect->position.z = -0x364;
+
+                    VecRotateByMatrix(
+                        &g_Spyro.m_RotationMatrix_0x30,
+                        &state4Effect->position,
+                        &state4Effect->position
+                    );
+
+                    VecAdd(
+                        &state4Effect->position,
+                        &state4Effect->position,
+                        &effectPosition
+                    );
+
+                    func_80041438(state4Effect);
+
+                    VecSub(
+                        (Vector3D *)&state4EffectData[2],
+                        &effectPosition,
+                        &state4Effect->position
+                    );
+
+                    VecDivide(
+                        (Vector3D *)&state4EffectData[2],
+                        (Vector3D *)&state4EffectData[2],
+                        0x10
+                    );
+
+                    state4EffectData[1] =
+                        func_800502FC(
+                            &state4Effect->position,
+                            3,
+                            6,
+                            0x40E0E0
+                        );
+
+                    state4EffectData[0] = 0x10;
+
+                    if (state4EffectData[1] == 0) {
+                        func_8004132C(state4Effect);
+                    }
+                }
+            } else if (D_80067130 == 0x50) {
+                state4LateEffect = D_800670B4(D_80066F94, D_80066F78);
+
+                VecCopy(
+                    &state4LateEffect->position,
+                    &effectPosition
+                );
+
+                state4LateEffect->unknown = -1;
+
+                func_800381EC(state4LateEffect);
+                func_80041AB8(state4LateEffect);
+
+                D_800670FC(0xC, 0xC, state4LateEffect, 3);
+            }
+        } else if (D_80067130 == 0x8C) {
+            func_8003CAFC();
+        } else if (D_80067130 == 0x96) {
+            tableEntry = &D_8006B264[D_80066F54];
+
+            D_80066FF4 = 1;
+
+            if (*tableEntry == 0) {
+                *tableEntry = 1;
+                D_80067108++;
+            }
+        } else if (D_80067130 >= 0xC8) {
+            func_800161C8();
+        }
+    } else {
+        if ((D_80067130 += 1) == 0x30) {
+            func_800161C8();
+        }
+    }
+
+    /*
+     * Apply the common Spyro update flags and finish the update.
+     */
+    g_Spyro.m_0x20C |= 0x10000002;
+
+    if (D_80067134 != 2) {
+        if (D_800681C8 == 1 && D_8006704C != 0) {
+            func_80031468(D_80066F78);
+        }
+
+        func_8001F1E4(D_80066F78, 0x12);
+    }
+
+    func_8001B050(0x3B);
+}
 
 // https://decomp.me/scratch/e0p81
 //INCLUDE_ASM("asm/nonmatchings/update", func_80017164);

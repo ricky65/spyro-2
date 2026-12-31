@@ -285,8 +285,8 @@ extern int D_8006AA1C[3];
 
 /* 0x8006ABxx */
 
-extern short D_8006ABA8;
-extern short D_8006ABAA[4];
+extern short D_8006ABA8[];
+extern short D_8006ABAA[];
 
 
 /* 0x8006B0xx */
