@@ -658,7 +658,153 @@ void func_800171BC(void) {
 }
 
 // https://decomp.me/scratch/HaqT6
-INCLUDE_ASM("asm/nonmatchings/update", func_8001722C);
+//INCLUDE_ASM("asm/nonmatchings/update", func_8001722C);
+void func_8001722C(void) {
+    int updatedValue;
+    int positionResult;
+    int resourceOffset;
+    int decreasedFadeValue;
+    int timerValue;
+    int lookupOffset;
+    unsigned char *resourcePtr;
+    int *statePointer;
+    int *timerPointer;
+    int *stateIncrementPointer;
+    int *restoreStatePointer;
+
+    statePointer = &g_DrawUpdateState.field_04;
+
+    switch (*statePointer) {
+    case 0:
+        updatedValue = D_80066F68 + 0x10;
+        D_80066F68 = updatedValue;
+
+        if (updatedValue >= 0xFF) {
+            D_80066F68 = 0xFF;
+            *statePointer = 1;
+            return;
+        }
+        return;
+
+    case 1:
+        timerValue = g_DrawUpdateState.field_00;
+
+        if (timerValue != 0) {
+            timerValue += 1;
+            g_DrawUpdateState.field_00 = timerValue;
+
+            if (g_DrawUpdateState.field_0C != 0) {
+                if (timerValue < 0x3C) {
+                    D_8006766D = 3;
+                } else {
+                    D_8006766D = 0;
+                }
+
+                func_8005199C(&D_8006766C, D_8006712C);
+            }
+        }
+
+        if (func_80013690() == 0) {
+            timerPointer = &g_DrawUpdateState.field_00;
+            timerValue = *timerPointer;
+
+            if (timerValue == 0) {
+                lookupOffset = (D_80067118 + 3) * 2;
+
+                func_80013918(
+                    D_800682D8,
+                    D_8006B294,
+                    *(&D_8006B0A8 + lookupOffset),
+                    *(&D_8006B0A4 + lookupOffset) +
+                        *(&wadHeader.lvl[0].lvl.offset + (D_80066F54 * 4))
+                );
+
+                *timerPointer = 1;
+
+                if (g_DrawUpdateState.field_0C != 0) {
+                    func_80051D00(&D_8006766C, D_8006712C + 1);
+                    D_80067690 = (func_80059D2C() & 0x1F) + 0x14;
+                    return;
+                }
+            } else {
+                if ((g_DrawUpdateState.field_0C == 0 && timerValue >= 6) ||
+                    timerValue >= 0x50) {
+                    func_80030A6C();
+                    func_8001C734(D_8006B294);
+
+                    if (D_80069894 >= 0) {
+                        positionResult = func_8003EE84(
+                            &g_Spyro.m_Position,
+                            0x400
+                        );
+
+                        if (positionResult != 0) {
+                            g_Spyro.m_Position.z = positionResult + 0x164;
+                            func_800351D8(0);
+                        }
+                    }
+
+                    resourceOffset = D_80060140[D_80066F54] * 8;
+
+                    resourcePtr = &D_80066D44[
+                        *(int *)((char *)&D_80064DE4 + resourceOffset)
+                    ];
+
+                    func_80012C1C(
+                        resourcePtr,
+                        &resourcePtr[
+                            *(unsigned short *)(
+                                (char *)&D_80064DE8 + resourceOffset
+                            )
+                        ],
+                        *(unsigned short *)(
+                            (char *)&D_80064DEA + resourceOffset
+                        )
+                    );
+
+                    g_Spyro.m_0x20C = 0x10000002;
+                    func_8001B050(0x7B);
+
+                    stateIncrementPointer = &g_DrawUpdateState.field_04;
+                    updatedValue = *stateIncrementPointer + 1;
+                    *stateIncrementPointer = updatedValue;
+
+                    return;
+                }
+            }
+        }
+        break;
+
+    case 2:
+        decreasedFadeValue = D_80066F68 - 0x10;
+        D_80066F68 = decreasedFadeValue;
+
+        if (decreasedFadeValue <= 0) {
+            D_80066F68 = 0;
+            D_800681C8 = 0;
+            D_80067100 = 0;
+
+            restoreStatePointer = &D_80067414;
+
+            if (*restoreStatePointer == 0) {
+                g_Spyro.m_Position.z -= 0x164;
+
+                func_8004C0C8(
+                    restoreStatePointer,
+                    &g_Spyro.m_Position,
+                    g_Spyro.m_Rotation_0x0C.yaw
+                );
+
+                g_Spyro.m_Position.z += 0x164;
+            }
+        }
+
+        g_Spyro.m_0x20C = 0x10000002;
+        func_8001B050(0x7B);
+        D_80067008 += 1;
+        break;
+    }
+}
 
 // https://decomp.me/scratch/IMDJ4
 //INCLUDE_ASM("asm/nonmatchings/update", func_800175A4);

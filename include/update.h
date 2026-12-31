@@ -220,7 +220,6 @@ extern int D_800676D4;
 extern int D_80067718;
 extern int D_80067720;
 extern int D_80067724;
-extern int D_80067750;
 
 
 /* 0x80067Exx */
