@@ -2675,7 +2675,57 @@ void func_8001A6F8(void) {
     D_80068304 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/update", func_8001A79C);
+// https://decomp.me/scratch/oqgAl
+//INCLUDE_ASM("asm/nonmatchings/update", func_8001A79C);
+void func_8001A79C(void) {
+    int state = g_DrawUpdateState.field_04;
+
+    switch (state) {
+        case 0:
+            if (D_80066EEC < 2) {
+                func_8001D658();
+            }
+
+            D_80066F68 += 0x10;
+
+            if (D_80066F68 >= 0x100) {
+                func_8004C484();
+                func_8004D158(0x1C000);
+
+                while (D_80066EEC < 2) {
+                    func_8001D658();
+                }
+
+                if (D_8006712C >= 0) {
+                    func_titlescreen_and_loading_80077374(0);
+                    func_8001AAA4();
+                } else {
+                    g_DrawUpdateState.field_04 = 1;
+                    g_DrawUpdateState.field_00 = 0;
+                    D_800670C8 = 1;
+                    D_80066F90 = D_8006715C;
+                    D_80066FD0 = D_80066F54;
+                }
+            }
+            break;
+
+        case 1:
+        case 2:
+            func_titlescreen_and_loading_80073510();
+            break;
+
+        case 3:
+            while (D_80066EEC >= 0) {
+                func_8001D658();
+            }
+
+            func_800171BC();
+            break;
+
+        default:
+            break;
+    }
+}
 
 // https://decomp.me/scratch/DZuSH
 //INCLUDE_ASM("asm/nonmatchings/update", func_8001A910);
