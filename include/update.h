@@ -213,8 +213,6 @@ extern int D_8006768C;
 extern int D_80067690;
 extern int D_800676A0;
 extern int D_800676D4;
-extern int D_800676E0;
-extern int D_800676E4;
 
 
 /* 0x800677xx */

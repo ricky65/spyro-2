@@ -6,8 +6,8 @@
 #include "init.h"
 #include "cheat.h"
 
-
 void func_800175A4(void);
+void func_8001A6F8(void);
 void func_8001B050(enum UpdateFlags);
 
 // https://decomp.me/scratch/LFYzv
@@ -78,6 +78,7 @@ void func_800159C8(void) {
     }
 }
 
+// https://decomp.me/scratch/9wXTs
 INCLUDE_ASM("asm/nonmatchings/update", func_80015BE4);
 
 // https://decomp.me/scratch/vIPgv
@@ -656,6 +657,7 @@ void func_800171BC(void) {
     func_8001B3C8(&unsavedData, 0, 0x248);
 }
 
+// https://decomp.me/scratch/HaqT6
 INCLUDE_ASM("asm/nonmatchings/update", func_8001722C);
 
 // https://decomp.me/scratch/IMDJ4
@@ -690,7 +692,1098 @@ void func_800175A4(void) {
     D_80068304 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/update", func_800176A4);
+// https://decomp.me/scratch/DPiIn
+//INCLUDE_ASM("asm/nonmatchings/update", func_800176A4);
+void func_800176A4(void) {
+    int previousValue;
+    int menuValue;
+
+    int previousIndex;
+    int direction;
+    int selectedIndex;
+    int entryIndex;
+
+    int soundId;
+
+    int *togglePtr;
+    int *field0CPtr;
+    int *globalValuePtr;
+    unsigned char *toggleBytePtr;
+
+    /*
+     * Front-end state machine.
+     * field_00 is generally used as a frame counter during transitions.
+     * field_08 holds a selection or signed transition direction.
+     * field_0C identifies the current interface section or level group.
+     * field_24 tracks the phase of multi-stage transitions.
+     */
+    switch (g_DrawUpdateState.field_04) {
+    case 0:
+        g_DrawUpdateState.field_00++;
+
+        // Wait for the initial delay before entering the next front-end state.
+        if (g_DrawUpdateState.field_00 == 0x20) {
+            if (g_DrawUpdateState.field_28 != 0) {
+                if (g_DrawUpdateState.field_28 == 2) {
+                    g_DrawUpdateState.field_24 = 0;
+                    g_DrawUpdateState.field_04 = 8;
+                    func_80054318();
+                } else {
+                    g_DrawUpdateState.field_04 = 3;
+                }
+
+                g_DrawUpdateState.field_08 = 1;
+                g_DrawUpdateState.field_00 = 1;
+                g_DrawUpdateState.field_28 = 0;
+            } else {
+                g_DrawUpdateState.field_04 = 1;
+                g_DrawUpdateState.field_00 = 0;
+            }
+        }
+        break;
+
+    case 1:
+        func_800543DC();
+
+        g_DrawUpdateState.field_00++;
+
+        // Allow the interface to settle before accepting controller input.
+        if (g_DrawUpdateState.field_00 < 6) {
+            break;
+        }
+
+        if (g_DrawUpdateState.field_0C != 1 &&
+            g_DrawUpdateState.field_0C != 4) {
+            previousValue = 5;
+
+            if ((g_DrawUpdateState.field_0C == 0 &&
+                 g_DrawUpdateState.field_10 == 0) ||
+                g_DrawUpdateState.field_0C == 2) {
+                previousValue = 6;
+            }
+
+            if (g_DrawUpdateState.field_28 != 0) {
+                g_DrawUpdateState.field_00 = 0;
+                g_DrawUpdateState.field_08 = 0;
+                g_DrawUpdateState.field_28 = 0;
+                g_DrawUpdateState.field_04++;
+            } else if (g_Pad.state.pressed & 0x1000) {
+                if (g_DrawUpdateState.field_0C == 3) {
+                    if (g_DrawUpdateState.field_08 == 2) {
+                        D_80066D48 = D_8006716C;
+                        func_800541D0();
+                    } else if (g_DrawUpdateState.field_08 == 3) {
+                        func_800541D0();
+
+                        D_8006716C = D_80066D48;
+                        D_80066D48 = 10;
+                    } else {
+                        func_800541D0();
+                    }
+                } else {
+                    func_800541D0();
+                }
+
+                g_DrawUpdateState.field_00 = 0;
+                g_DrawUpdateState.field_08--;
+
+                if (g_DrawUpdateState.field_08 < 0) {
+                    g_DrawUpdateState.field_08 = previousValue - 1;
+                }
+
+                if (g_DrawUpdateState.field_0C == 2 &&
+                    g_DrawUpdateState.field_08 == 2 &&
+                    g_Pad.unk1d == 0) {
+                    g_DrawUpdateState.field_08 = 1;
+                }
+            } else if (g_Pad.state.pressed & 0x4000) {
+                if (g_DrawUpdateState.field_0C == 3) {
+                    if (g_DrawUpdateState.field_08 == 2) {
+                        D_80066D48 = D_8006716C;
+                        func_800541D0();
+                    } else if (g_DrawUpdateState.field_08 == 1) {
+                        func_800541D0();
+
+                        D_8006716C = D_80066D48;
+                        D_80066D48 = 10;
+                    } else {
+                        func_800541D0();
+                    }
+                } else {
+                    func_800541D0();
+                }
+
+                g_DrawUpdateState.field_00 = 0;
+                g_DrawUpdateState.field_08++;
+
+                if (g_DrawUpdateState.field_08 >= previousValue) {
+                    g_DrawUpdateState.field_08 = 0;
+                }
+
+                if (g_DrawUpdateState.field_0C == 2 &&
+                    g_DrawUpdateState.field_08 == 2 &&
+                    g_Pad.unk1d == 0) {
+                    g_DrawUpdateState.field_08 = 3;
+                }
+            }
+        }
+
+        if (g_DrawUpdateState.field_0C != 1 &&
+            g_DrawUpdateState.field_0C != 4 &&
+            (g_Pad.state.pressed & 0x800)) {
+            g_DrawUpdateState.field_00 = 0;
+            g_DrawUpdateState.field_08 = 0;
+            g_DrawUpdateState.field_04++;
+            func_800541A0();
+            break;
+        }
+
+        field0CPtr = &g_DrawUpdateState.field_0C;
+
+        // Main front-end section.
+        if (g_DrawUpdateState.field_0C == 0) {
+            if (g_Pad.state.pressed & 0x10) {
+                g_DrawUpdateState.field_00 = 0;
+                g_DrawUpdateState.field_08 = 0;
+                g_DrawUpdateState.field_04++;
+                func_800541A0();
+            } else if (g_Pad.state.pressed & 0x40) {
+                g_DrawUpdateState.field_00 = 0;
+
+                if (g_DrawUpdateState.field_08 != 0) {
+                    if (g_DrawUpdateState.field_08 == 1) {
+                        func_80054318();
+                        g_DrawUpdateState.field_04 = 3;
+                        g_DrawUpdateState.field_24 = 0;
+                        g_DrawUpdateState.field_08 = 1;
+                        g_DrawUpdateState.field_00 = 1;
+                        break;
+                    } else if (g_DrawUpdateState.field_08 == 2) {
+                        g_DrawUpdateState.field_0C = 1;
+                        g_DrawUpdateState.field_08 = 0;
+                        break;
+                    } else if (g_DrawUpdateState.field_08 == 3) {
+                        func_80054170();
+                        g_DrawUpdateState.field_0C = 2;
+                        g_DrawUpdateState.field_08 = 0;
+                        break;
+                    } else if (g_DrawUpdateState.field_08 == 4) {
+                        func_80054170();
+                        g_DrawUpdateState.field_0C = 3;
+                        g_DrawUpdateState.field_08 = 0;
+                        break;
+                    } else if (g_DrawUpdateState.field_08 == 5) {
+                        if (D_80066EE4 != 0) {
+                            func_80054170();
+                            g_DrawUpdateState.field_0C = 4;
+                            g_DrawUpdateState.field_08 = 1;
+                            break;
+                        } else {
+                            func_800541A0();
+                            g_DrawUpdateState.field_04++;
+                            break;
+                        }
+                    }
+                } else {
+                    func_800541A0();
+                    g_DrawUpdateState.field_04++;
+                    break;
+                }
+            }
+
+            break;
+        }
+
+        // Save/load section.
+        if (g_DrawUpdateState.field_0C == 1) {
+            if (g_DrawUpdateState.field_08 < 2) {
+                if (func_80013690() != 0) {
+                    break;
+                }
+
+                if (g_DrawUpdateState.field_08 == 0) {
+                    func_80013918(
+                        D_800682D8,
+                        D_80011110,
+                        wadHeader.titleOvl.size,
+                        wadHeader.titleOvl.offset
+                    );
+                } else {
+                    D_80067E08 = 0;
+                    D_80067E0C = 0;
+                    D_80067E70 = D_8006B2A8 + 0x1800;
+                    func_titlescreen_and_loading_8007CC68();
+                }
+
+                field0CPtr[-1]++;
+                break;
+            }
+
+            selectedIndex = 2;
+
+            if (g_DrawUpdateState.field_08 == selectedIndex) {
+                func_titlescreen_and_loading_80077E70();
+                break;
+            }
+
+            if (func_80013690() != 0) {
+                break;
+            }
+
+            if (g_DrawUpdateState.field_08 == 3) {
+                func_titlescreen_and_loading_8007CCD8();
+
+                globalValuePtr = &D_8006B2A0;
+
+                previousValue = *globalValuePtr;
+                *globalValuePtr = D_80069A0C;
+                func_800557E4(0);
+
+                D_80066EEC = 8;
+                do {
+                    func_8001D658();
+                } while (D_80066EEC >= 0);
+
+                func_80058EDC(0);
+                func_80058EDC(0);
+
+                D_8006B2A0 = previousValue;
+                g_DrawUpdateState.field_08++;
+            } else {
+                g_DrawUpdateState.field_0C = 0;
+                g_DrawUpdateState.field_08 = selectedIndex;
+                g_DrawUpdateState.field_00 = 0;
+            }
+
+            break;
+        }
+
+        // General settings.
+        if (g_DrawUpdateState.field_0C == 2) {
+            if (g_Pad.unk1d == 0 &&
+                g_DrawUpdateState.field_08 == 2) {
+                g_DrawUpdateState.field_08 = 1;
+            }
+
+            if (g_Pad.state.pressed & 0xA040) {
+                if (g_DrawUpdateState.field_08 == 0) {
+                    func_80054210();
+
+                    togglePtr = &D_800676A0;
+                    g_DrawUpdateState.field_00 = 0;
+                    *togglePtr = 1 - *togglePtr;
+
+                    break;
+                }
+
+                if (g_DrawUpdateState.field_08 == 1) {
+                    func_80054210();
+
+                    toggleBytePtr = &D_800698BA;
+                    *toggleBytePtr = 1 - *toggleBytePtr;
+
+                    func_8001FA24();
+                    D_800646B2 = 1;
+                    break;
+                }
+
+                if (g_DrawUpdateState.field_08 == 2) {
+                    func_80054210();
+
+                    g_Pad.vibrationMode = 1 - g_Pad.vibrationMode;
+
+                    if (g_Pad.vibrationMode != 0) {
+                        g_Pad.unk3[0] = 0xF;
+                    }
+
+                    break;
+                }
+
+                if (g_DrawUpdateState.field_08 == 3) {
+                    if (D_80067060 < 0x10 &&
+                        (g_Pad.state.pressed & 0x2000)) {
+                        D_80067060 = D_80067060 + 1;
+                        D_80067140 = 1;
+                        func_80054210();
+                    } else if (D_80067060 >= -0xF) {
+                        if (g_Pad.state.pressed & 0x8000) {
+                            D_80067060 = D_80067060 - 1;
+                            D_80067140 = 1;
+                            func_80054210();
+                        }
+                    }
+
+                    D_8006998C = D_80069A00 = D_80067060;
+                    D_8006418A = D_80067060 + 0x10;
+                    break;
+                }
+
+                if (g_DrawUpdateState.field_08 == 4) {
+                    if (D_80067064 < 0x10 &&
+                        (g_Pad.state.pressed & 0x2000)) {
+                        D_80067064++;
+                        D_80067140 = 1;
+                        func_80054210();
+                    } else if (D_80067064 > 0 &&
+                               (g_Pad.state.pressed & 0x8000)) {
+                        D_80067064--;
+                        D_80067140 = 1;
+                        func_80054210();
+                    }
+
+                    D_8006998E = D_80069A02 = D_80067064;
+                    D_8006418B = D_80067064 + 0x10;
+                    break;
+                }
+
+                if (g_DrawUpdateState.field_08 == 5 &&
+                    (g_Pad.state.pressed & 0x40)) {
+                    func_800541A0();
+                    g_DrawUpdateState.field_0C = 0;
+                    g_DrawUpdateState.field_08 = 3;
+                }
+            } else if (g_Pad.state.pressed & 0x10) {
+                func_800541A0();
+                g_DrawUpdateState.field_0C = 0;
+                g_DrawUpdateState.field_08 = 3;
+                g_DrawUpdateState.field_00 = 0;
+            }
+
+            break;
+        }
+
+        // Sound settings.
+        if (g_DrawUpdateState.field_0C == 3) {
+            if (g_Pad.state.pressed & 0xA040) {
+                g_DrawUpdateState.field_00 = 0;
+
+                if (g_DrawUpdateState.field_08 == 0) {
+                    func_80054210();
+                    D_80067144 = 1 - D_80067144;
+                } else if (g_DrawUpdateState.field_08 == 1) {
+                    if (D_80066D48 < 10 &&
+                        (g_Pad.state.pressed & 0x2000)) {
+                        D_80066D48 = D_80066D48 + 1;
+                    } else if (D_80066D48 != 0 &&
+                               (g_Pad.state.pressed & 0x8000)) {
+                        D_80066D48 = D_80066D48 - 1;
+                    } else {
+                        break;
+                    }
+
+                    func_80054210();
+                } else if (g_DrawUpdateState.field_08 == 2) {
+                    soundId = -1;
+
+                    // Adjust the sound-effect level and preview the change.
+                    if (D_80066D4C < 10 &&
+                        (g_Pad.state.pressed & 0x2000)) {
+                        D_80066D4C = D_80066D4C + 1;
+
+                        soundId = func_80050720(
+                            g_SoundTablePtr->changeOption,
+                            nullptr,
+                            0
+                        );
+                    } else if (D_80066D4C != 0 &&
+                               (g_Pad.state.pressed & 0x8000)) {
+                        D_80066D4C = D_80066D4C - 1;
+
+                        soundId = func_80050720(
+                            g_SoundTablePtr->changeOption,
+                            nullptr,
+                            0
+                        );
+                    }
+
+                    if (soundId >= 0) {
+                        func_80050CF4(
+                            soundId,
+                            ((D_80066D4C * 3) << 10) / 10
+                        );
+                    }
+
+                    D_80068314 = (D_80066D4C * 0x3FFF) / 10;
+                    break;
+                } else if (g_DrawUpdateState.field_08 == 3) {
+                    func_80054210();
+                    D_80066D50 = 1 - D_80066D50;
+                    break;
+                } else {
+                    if (g_DrawUpdateState.field_08 == 4 &&
+                        (g_Pad.state.pressed & 0x40)) {
+                        g_DrawUpdateState.field_0C = 0;
+                        g_DrawUpdateState.field_08 = g_DrawUpdateState.field_08;
+                        func_800541A0();
+                    }
+                }
+            } else if (g_Pad.state.pressed & 0x10) {
+                g_DrawUpdateState.field_0C = 0;
+                g_DrawUpdateState.field_08 = 4;
+                g_DrawUpdateState.field_00 = 0;
+                func_800541A0();
+            }
+
+            break;
+        }
+
+        if (g_DrawUpdateState.field_0C == 4) {
+            if (g_Pad.state.pressed & 0xA000) {
+                func_80054210();
+
+                g_DrawUpdateState.field_00 = 0;
+                g_DrawUpdateState.field_08 = 1 - g_DrawUpdateState.field_08;
+            } else if ((g_Pad.state.pressed & 0x40) &&
+                       g_DrawUpdateState.field_08 == 0) {
+                g_DrawUpdateState.field_00 = 0;
+                g_DrawUpdateState.field_04++;
+                func_800541A0();
+            } else if (g_Pad.state.pressed & 0x50) {
+                g_DrawUpdateState.field_0C = 0;
+                g_DrawUpdateState.field_08 = 5;
+                g_DrawUpdateState.field_00 = 0;
+                func_800541A0();
+            }
+
+            break;
+        }
+
+        break;
+
+    case 2:
+        g_DrawUpdateState.field_00++;
+
+        if (g_DrawUpdateState.field_00 < 0x11) {
+            break;
+        }
+
+        if (g_DrawUpdateState.field_0C == 0) {
+            if (g_DrawUpdateState.field_08 == 5) {
+                if (D_80069894 != -1) {
+                    D_80066F8C();
+                } else {
+                    menuValue = D_80066F90;
+
+                    if ((menuValue / 10) * 10 == menuValue - 6) {
+                        if (menuValue == 0x1A) {
+                            menuValue = 5;
+                        } else if (menuValue == 0x2E) {
+                            menuValue = 9;
+                        } else {
+                            menuValue = 0xD;
+                        }
+
+                        func_80019230(menuValue);
+                        g_DrawUpdateState.field_30 = 1;
+                        g_DrawUpdateState.field_10 = 1;
+                        D_80066EEC = 0;
+                    } else {
+                        func_80019928(-1);
+                    }
+                }
+            } else {
+                D_800681C8 = 0;
+                D_80068304 = 0;
+            }
+        } else if (g_DrawUpdateState.field_0C == 4) {
+            func_8001A6F8();
+        } else {
+            D_800681C8 = 0;
+            D_80068304 = 0;
+        }
+
+        break;
+
+    case 3:
+        // Transition into or out of the level-group selection.
+        g_DrawUpdateState.field_00 += g_DrawUpdateState.field_08;
+
+        if (g_DrawUpdateState.field_24 == 0) {
+            if (g_DrawUpdateState.field_00 == 0) {
+                g_DrawUpdateState.field_04 = 1;
+                g_DrawUpdateState.field_0C = 0;
+                g_DrawUpdateState.field_08 = 1;
+                g_DrawUpdateState.field_00 = 0;
+                break;
+            }
+
+            if (g_DrawUpdateState.field_00 == 12 &&
+                g_DrawUpdateState.field_08 == 1) {
+                func_80054318();
+                break;
+            }
+
+            if (g_DrawUpdateState.field_00 < 0x18) {
+                break;
+            }
+
+            if (func_80013690() != 0) {
+                g_DrawUpdateState.field_00 = 0x18;
+                break;
+            }
+
+            func_80054318();
+            func_8004DE1C(0);
+
+            g_DrawUpdateState.field_24 = 1;
+            g_DrawUpdateState.field_00 = 0;
+            break;
+        }
+
+        if (g_DrawUpdateState.field_24 == 1) {
+            if (g_DrawUpdateState.field_00 % 12 != 0) {
+                break;
+            }
+
+            func_80054318();
+
+            if (func_80013690() != 0) {
+                break;
+            }
+
+            if (g_DrawUpdateState.field_08 == 1) {
+                func_8004DEE8();
+
+                g_DrawUpdateState.field_2C = 1;
+                g_DrawUpdateState.field_24 = 2;
+                g_DrawUpdateState.field_00 = 0;
+
+                if (D_80066F54 >= 9) {
+                    g_DrawUpdateState.field_0C = 1;
+                }
+
+                if (D_80066F54 >= 0x15) {
+                    g_DrawUpdateState.field_0C = 2;
+                }
+
+                // Locate the selected level in the level table.
+                g_DrawUpdateState.field_14 = 0;
+
+                while (g_DrawUpdateState.field_14 < 0x20 &&
+                       D_80063EA0[g_DrawUpdateState.field_14] != D_80066F54) {
+                    g_DrawUpdateState.field_14++;
+                }
+
+                if (D_80066F90 == 0x41) {
+                    g_DrawUpdateState.field_14 = 0x15;
+                }
+
+                g_DrawUpdateState.field_14 -=
+                    *((unsigned char *)&D_80066E64 + g_DrawUpdateState.field_0C);
+            } else {
+                func_8004DD94();
+
+                g_DrawUpdateState.field_24 = 0;
+                g_DrawUpdateState.field_00 = 0x17;
+                g_DrawUpdateState.field_0C = 0;
+            }
+
+            break;
+        }
+
+        if (g_DrawUpdateState.field_00 == 0) {
+            func_80054318();
+            g_DrawUpdateState.field_24 = 1;
+            g_DrawUpdateState.field_00 = 0x17;
+            break;
+        }
+
+        if (g_DrawUpdateState.field_00 == 0xC &&
+            g_DrawUpdateState.field_08 == -1) {
+            func_80054318();
+            break;
+        }
+
+        if (g_DrawUpdateState.field_00 == 0x18) {
+            g_DrawUpdateState.field_04 = 4;
+            g_DrawUpdateState.field_08 = 0;
+        }
+        break;
+
+    case 4:
+        if (g_DrawUpdateState.field_08 == 0) {
+            g_DrawUpdateState.field_00++;
+
+            if (g_Pad.state.pressed & 0x810) {
+                if (g_Pad.state.pressed & 0x800) {
+                    g_DrawUpdateState.field_28 = 1;
+                }
+
+                func_80054318();
+
+                g_DrawUpdateState.field_04 = 3;
+                g_DrawUpdateState.field_24 = 2;
+                g_DrawUpdateState.field_08 = -1;
+                g_DrawUpdateState.field_00 = 0x17;
+                break;
+            }
+
+            if (g_Pad.state.pressed & 0x8000) {
+                if (g_DrawUpdateState.field_0C <= 0) {
+                    break;
+                }
+
+                g_DrawUpdateState.field_0C--;
+                g_DrawUpdateState.field_14 = -1;
+                g_DrawUpdateState.field_08 = -1;
+                g_DrawUpdateState.field_00 = 0x17;
+                func_80054318();
+                break;
+            }
+
+            if (g_Pad.state.pressed & 0x2000) {
+                if (g_DrawUpdateState.field_0C < 2 &&
+                    D_8006B084[
+                        *((unsigned char *)&D_80066E65 + g_DrawUpdateState.field_0C)
+                    ] != 0) {
+                    g_DrawUpdateState.field_14 = -1;
+                    g_DrawUpdateState.field_08 = 1;
+                    g_DrawUpdateState.field_00 = 1;
+                    func_80054318();
+                } else if (D_80066F60 != 0 && D_800646AE != 0) {
+                    g_DrawUpdateState.field_04 = 10;
+                    g_DrawUpdateState.field_00 = 0;
+                    g_DrawUpdateState.field_08 = 1;
+                    g_DrawUpdateState.field_24 = 0;
+                    func_80054318();
+                }
+
+                break;
+            }
+
+            // Move through the available levels in the current group.
+            if (g_Pad.state.pressed & 0x5000) {
+                previousIndex = g_DrawUpdateState.field_14;
+                direction = (g_Pad.state.pressed & 0x1000) ? -1 : 1;
+
+                do {
+                    g_DrawUpdateState.field_14 += direction;
+
+                    // Wrap around at either end of the current group.
+                    if (g_DrawUpdateState.field_14 < 0) {
+                        g_DrawUpdateState.field_14 =
+                            D_80066E60[g_DrawUpdateState.field_0C] - 1;
+                    }
+
+                    if (g_DrawUpdateState.field_14 >=
+                        D_80066E60[g_DrawUpdateState.field_0C]) {
+                        g_DrawUpdateState.field_14 = 0;
+                    }
+
+                    // Skip entries that are not available.
+                } while (D_8006B084[
+                    D_80063EA0[
+                        *((unsigned char *)&D_80066E64 + g_DrawUpdateState.field_0C) +
+                        g_DrawUpdateState.field_14
+                    ]
+                ] == 0);
+
+                if (g_DrawUpdateState.field_14 != previousIndex) {
+                    func_800541D0();
+                    g_DrawUpdateState.field_00 = 0;
+                }
+
+                break;
+            }
+
+            if (g_Pad.state.pressed & 0x40) {
+                g_DrawUpdateState.field_04 = 5;
+                g_DrawUpdateState.field_00 = 0;
+                g_DrawUpdateState.field_08 = 1;
+                g_DrawUpdateState.field_24 = 0;
+
+                g_DrawUpdateState.field_18 =
+                    D_80063EA0[
+                        *((unsigned char *)&D_80066E64 + g_DrawUpdateState.field_0C) +
+                        g_DrawUpdateState.field_14
+                    ];
+
+                func_80054318();
+            }
+
+            break;
+        }
+
+        // Complete the transition between level groups.
+        g_DrawUpdateState.field_00 += g_DrawUpdateState.field_08;
+
+        if (g_DrawUpdateState.field_00 == 0) {
+            g_DrawUpdateState.field_08 = 0;
+            g_DrawUpdateState.field_14 = 0;
+        } else if (g_DrawUpdateState.field_00 == 0x18) {
+            g_DrawUpdateState.field_08 = 0;
+            g_DrawUpdateState.field_14 = 0;
+            g_DrawUpdateState.field_0C++;
+        }
+
+        break;
+
+    case 5:
+    case 7:
+        // Handle the transition to or from a selected level.
+        g_DrawUpdateState.field_00 += g_DrawUpdateState.field_08;
+
+        if (g_DrawUpdateState.field_24 == 0) {
+            if (g_DrawUpdateState.field_00 == 0) {
+                if (g_DrawUpdateState.field_04 == 5) {
+                    g_DrawUpdateState.field_04 = 4;
+                    g_DrawUpdateState.field_08 = 0;
+                } else {
+                    g_DrawUpdateState.field_04 = 6;
+                }
+                break;
+            }
+
+            if (g_DrawUpdateState.field_00 == 12 &&
+                g_DrawUpdateState.field_08 == 1) {
+                func_80054318();
+                break;
+            }
+
+            if (g_DrawUpdateState.field_00 < 0x18) {
+                break;
+            }
+
+            if (func_80013690() != 0) {
+                g_DrawUpdateState.field_00 = 0x18;
+                break;
+            }
+
+            func_80054318();
+
+            if (g_DrawUpdateState.field_04 == 7) {
+                g_DrawUpdateState.field_18 =
+                    D_80063EA0[g_DrawUpdateState.field_20];
+            }
+
+            func_8004DE1C(g_DrawUpdateState.field_18 + 1);
+            g_DrawUpdateState.field_24 = 1;
+            g_DrawUpdateState.field_00 = 0;
+            break;
+        }
+
+        if (g_DrawUpdateState.field_24 == 1) {
+            if (g_DrawUpdateState.field_00 % 12 != 0) {
+                break;
+            }
+
+            func_80054318();
+
+            if (func_80013690() != 0) {
+                break;
+            }
+
+            func_8004DEE8();
+
+            if (g_DrawUpdateState.field_08 == 1) {
+                g_DrawUpdateState.field_24 = 2;
+                g_DrawUpdateState.field_00 = 0;
+            } else {
+                g_DrawUpdateState.field_2C = 1;
+                g_DrawUpdateState.field_24 = 0;
+                g_DrawUpdateState.field_00 = 0x17;
+            }
+
+            if (g_DrawUpdateState.field_08 != 1 && g_DrawUpdateState.field_04 != 7) {
+                break;
+            }
+
+            g_DrawUpdateState.field_2C = 2;
+
+            // Find the nearest available level before the current selection.
+            g_DrawUpdateState.field_1C = -1;
+
+            for (entryIndex =
+                     *((unsigned char *)&D_80066E64 + g_DrawUpdateState.field_0C) +
+                     g_DrawUpdateState.field_14 - 1;
+                 entryIndex >= 0;
+                 entryIndex--) {
+                if (D_8006B084[D_80063EA0[entryIndex]] != 0) {
+                    g_DrawUpdateState.field_1C = entryIndex;
+                    break;
+                }
+            }
+
+            // Find the nearest available level after the current selection.
+            g_DrawUpdateState.field_20 = -1;
+
+            for (entryIndex =
+                     *((unsigned char *)&D_80066E64 + g_DrawUpdateState.field_0C) +
+                     g_DrawUpdateState.field_14 + 1;
+                 entryIndex < 0x1C;
+                 entryIndex++) {
+                if (D_8006B084[D_80063EA0[entryIndex]] != 0) {
+                    g_DrawUpdateState.field_20 = entryIndex;
+                    break;
+                }
+            }
+
+            return;
+        }
+
+        if (g_DrawUpdateState.field_00 <= 0) {
+            if (g_DrawUpdateState.field_28 != 0) {
+                func_80054318();
+                g_DrawUpdateState.field_04 = 3;
+                g_DrawUpdateState.field_24 = 1;
+                g_DrawUpdateState.field_00 = 0x17;
+                break;
+            }
+
+            if (func_80013690() != 0) {
+                g_DrawUpdateState.field_00 = 0;
+                break;
+            }
+
+            func_80054318();
+
+            if (g_DrawUpdateState.field_04 == 7) {
+                g_DrawUpdateState.field_18 =
+                    D_80063EA0[g_DrawUpdateState.field_1C];
+
+                func_8004DE1C(g_DrawUpdateState.field_18 + 1);
+            } else {
+                func_8004DE1C(0);
+            }
+
+            g_DrawUpdateState.field_24 = 1;
+            g_DrawUpdateState.field_00 = 0x17;
+        } else {
+            if (g_DrawUpdateState.field_00 == 12 &&
+                g_DrawUpdateState.field_08 == -1) {
+                func_80054318();
+                break;
+            }
+
+            if (g_DrawUpdateState.field_00 != 0x18) {
+                break;
+            } else {
+                g_DrawUpdateState.field_04 = 6;
+            }
+        }
+
+        break;
+
+    case 6:
+        g_DrawUpdateState.field_00++;
+        selectedIndex = 0;
+
+        // Handle selection of the previous or next available level.
+        if (g_Pad.state.pressed & 0x810) {
+            if (g_Pad.state.pressed & 0x800) {
+                g_DrawUpdateState.field_28 = 1;
+            }
+
+            func_80054318();
+
+            g_DrawUpdateState.field_04 = 5;
+            g_DrawUpdateState.field_00 = 0x17;
+            g_DrawUpdateState.field_08 = -1;
+            g_DrawUpdateState.field_24 = 2;
+        } else if (g_DrawUpdateState.field_1C >= 0 &&
+                   (g_Pad.state.pressed & 0x8000)) {
+            selectedIndex = g_DrawUpdateState.field_1C;
+
+            g_DrawUpdateState.field_04 = 7;
+            g_DrawUpdateState.field_00 = 0x17;
+            g_DrawUpdateState.field_08 = -1;
+            g_DrawUpdateState.field_24 = 2;
+
+            func_80054318();
+        } else if (g_DrawUpdateState.field_20 >= 0 &&
+                   (g_Pad.state.pressed & 0x2000)) {
+            selectedIndex = g_DrawUpdateState.field_20;
+
+            g_DrawUpdateState.field_04 = 7;
+            g_DrawUpdateState.field_00 = 0;
+            g_DrawUpdateState.field_08 = 1;
+            g_DrawUpdateState.field_24 = 0;
+
+            func_80054318();
+        }
+
+        if (g_DrawUpdateState.field_04 == 7) {
+            // Convert the selected table index into a group and local index.
+            if (selectedIndex >= D_80066E66) {
+                g_DrawUpdateState.field_0C = 2;
+            } else if (selectedIndex >= D_80066E65) {
+                g_DrawUpdateState.field_0C = 1;
+            } else {
+                g_DrawUpdateState.field_0C = 0;
+            }
+
+            g_DrawUpdateState.field_14 =
+                selectedIndex -
+                *((unsigned char *)&D_80066E64 + g_DrawUpdateState.field_0C);
+        }
+        break;
+
+    case 8:
+        func_level_65_8006F884();
+        break;
+
+    case 9:
+        func_level_65_8006FA78();
+        break;
+
+    case 10:
+        // Handle the transition to the fixed level at index 0x1F.
+        g_DrawUpdateState.field_00 += g_DrawUpdateState.field_08;
+
+        if (g_DrawUpdateState.field_24 == 0) {
+            if (g_DrawUpdateState.field_00 == 0) {
+                g_DrawUpdateState.field_04 = 4;
+                g_DrawUpdateState.field_08 = 0;
+                break;
+            }
+
+            if (g_DrawUpdateState.field_00 == 0xC &&
+                g_DrawUpdateState.field_08 == 1) {
+                func_80054318();
+                break;
+            }
+
+            if (g_DrawUpdateState.field_00 < 0x18) {
+                break;
+            }
+
+            if (func_80013690() != 0) {
+                g_DrawUpdateState.field_00 = 0x18;
+                break;
+            }
+
+            func_80054318();
+
+            g_DrawUpdateState.field_18 = 0x1F;
+            func_8004DE1C(0x1F);
+
+            g_DrawUpdateState.field_24 = 1;
+            g_DrawUpdateState.field_00 = 0;
+            break;
+        }
+
+        if (g_DrawUpdateState.field_24 == 1) {
+            if (g_DrawUpdateState.field_00 % 12 == 0) {
+                func_80054318();
+
+                if (func_80013690() == 0) {
+                    func_8004DEE8();
+
+                    if (g_DrawUpdateState.field_08 == 1) {
+                        g_DrawUpdateState.field_2C = 2;
+                        g_DrawUpdateState.field_24 = 2;
+                        g_DrawUpdateState.field_00 = 0;
+                        g_DrawUpdateState.field_0C = 0;
+                    } else {
+                        g_DrawUpdateState.field_2C = 1;
+                        g_DrawUpdateState.field_24 = 0;
+                        g_DrawUpdateState.field_00 = 0x17;
+                    }
+                }
+            }
+
+            break;
+        }
+
+        if (g_DrawUpdateState.field_00 <= 0) {
+            if (g_DrawUpdateState.field_28 != 0) {
+                func_80054318();
+                g_DrawUpdateState.field_04 = 3;
+                g_DrawUpdateState.field_24 = 1;
+                g_DrawUpdateState.field_00 = 0x17;
+                break;
+            }
+
+            if (func_80013690() != 0) {
+                g_DrawUpdateState.field_00 = 0;
+                break;
+            }
+
+            func_80054318();
+            func_8004DE1C(0);
+
+            g_DrawUpdateState.field_00 = 0x17;
+            g_DrawUpdateState.field_24 = 1;
+            g_DrawUpdateState.field_0C = 2;
+            break;
+        }
+
+        if (g_DrawUpdateState.field_00 == 12 &&
+            g_DrawUpdateState.field_08 == -1) {
+            func_80054318();
+            break;
+        }
+
+        if (g_DrawUpdateState.field_00 == 0x18) {
+            g_DrawUpdateState.field_04 = 11;
+            g_DrawUpdateState.field_08 = 0;
+        }
+
+        break;
+
+    case 11:
+        if (g_DrawUpdateState.field_08 == 0) {
+            g_DrawUpdateState.field_00++;
+
+            if (g_Pad.state.pressed & 0x810) {
+                if (g_Pad.state.pressed & 0x800) {
+                    g_DrawUpdateState.field_28 = 1;
+                }
+
+                func_80054318();
+
+                g_DrawUpdateState.field_04 = 10;
+                g_DrawUpdateState.field_00 = 0x17;
+                g_DrawUpdateState.field_08 = -1;
+                g_DrawUpdateState.field_24 = 2;
+            } else if (g_Pad.state.pressed & 0x8000) {
+                if (g_DrawUpdateState.field_0C == 0) {
+                    func_80054318();
+
+                    g_DrawUpdateState.field_04 = 10;
+                    g_DrawUpdateState.field_00 = 0x17;
+                    g_DrawUpdateState.field_08 = -1;
+                    g_DrawUpdateState.field_24 = 2;
+                } else {
+                    g_DrawUpdateState.field_0C--;
+                    g_DrawUpdateState.field_08 = -1;
+                    g_DrawUpdateState.field_00 = 0x17;
+                    func_80054318();
+                }
+            } else if (g_Pad.state.pressed & 0x2000) {
+                if (g_DrawUpdateState.field_0C == 0 &&
+                    D_80066F60 >= 0xB) {
+                    g_DrawUpdateState.field_08 = 1;
+                    g_DrawUpdateState.field_00 = 1;
+                    func_80054318();
+                }
+            } else if (g_Pad.state.pressed & 0x40) {
+                if (D_80066F60 >= 8) {
+                    D_800698BC = 0xFF;
+                    func_80019230(0);
+                }
+            }
+
+            break;
+        }
+
+        g_DrawUpdateState.field_00 += g_DrawUpdateState.field_08;
+
+        if (g_DrawUpdateState.field_00 == 0) {
+            g_DrawUpdateState.field_08 = 0;
+            g_DrawUpdateState.field_14 = 0;
+        } else if (g_DrawUpdateState.field_00 == 0x18) {
+            g_DrawUpdateState.field_08 = 0;
+            g_DrawUpdateState.field_14 = 0;
+            g_DrawUpdateState.field_0C++;
+        }
+
+        break;
+
+    default:
+        break;
+    }
+}
 
 // https://decomp.me/scratch/LCVQN
 //INCLUDE_ASM("asm/nonmatchings/update", func_80019230);
