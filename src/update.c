@@ -2197,9 +2197,260 @@ void func_80019364(void) {
     }
 }
 
+// https://decomp.me/scratch/cLZw3
 INCLUDE_ASM("asm/nonmatchings/update", func_80019928);
 
-INCLUDE_ASM("asm/nonmatchings/update", func_80019C40);
+// https://decomp.me/scratch/oQ837
+//INCLUDE_ASM("asm/nonmatchings/update", func_80019C40);
+void func_80019C40(void) {
+    Vector3D interpolationDelta;
+    Vector3D *startPosition;
+    Vector3D *endPosition;
+    char *resource;
+    int *counter;
+    int count;
+    int angleDelta;
+    int value;
+    int tableOffset;
+    int resourceOffset;
+    int sourceOffset;
+    int resourceSize;
+    int baseAddress;
+
+    switch (g_DrawUpdateState.field_04) {
+        case 0:
+            if (D_80066EEC <= 0) {
+                func_8001D658();
+            }
+
+            if (g_DrawUpdateState.field_0C == 0) {
+                if (g_DrawUpdateState.field_00 == 0) {
+                    func_800351D8(0x10);
+                }
+
+                func_8002E304();
+
+                if (func_80031B94(&D_8006B2B8) < 0x400) {
+                    D_8006B2B8.x += D_8006B2C4.x;
+                    D_8006B2BC += D_8006B2C8;
+                }
+
+                g_Spyro.m_0x1E++;
+
+                if (g_Spyro.m_0x1E >= 0x41) {
+                    g_Spyro.m_0x1E = 0x40;
+                }
+
+                startPosition =
+                    (Vector3D *)((char *)&D_8006B2B8 + 0x1C);
+
+                endPosition =
+                    (Vector3D *)((char *)&D_8006B2B8 + 0x28);
+
+                VecSub(
+                    &interpolationDelta,
+                    endPosition,
+                    startPosition
+                );
+
+                VecMult(
+                    &interpolationDelta,
+                    &interpolationDelta,
+                    g_DrawUpdateState.field_00
+                );
+
+                VecDivide(
+                    &interpolationDelta,
+                    &interpolationDelta,
+                    0x20
+                );
+
+                VecAdd(
+                    &g_Camera.m_Position,
+                    startPosition,
+                    &interpolationDelta
+                );
+
+                g_Camera.m_Position.x -=
+                    (((Cos(D_8006B2EE) * D_8006B2F0) >> 12)
+                    * D_80061BD8[g_DrawUpdateState.field_00 * 4]) >> 12;
+
+                g_Camera.m_Position.y -=
+                    (((Sin(D_8006B2EE) * D_8006B2F0) >> 12)
+                    * D_80061BD8[g_DrawUpdateState.field_00 * 4]) >> 12;
+
+                value =
+                    AngleDifference12Bit(D_8006B2EE, D_8006B2EC)
+                    * g_DrawUpdateState.field_00;
+
+                if (value < 0) {
+                    value += 0x1F;
+                }
+
+                value >>= 5;
+
+                g_Camera.m_Rotation.z =
+                    (D_8006B2EC + value) & 0xFFF;
+
+                if (g_DrawUpdateState.field_00 < 0x20) {
+                    angleDelta = AngleDifference12Bit(
+                        0,
+                        g_Camera.m_Rotation.y
+                    );
+
+                    angleDelta /= 0x20 - g_DrawUpdateState.field_00;
+
+                    g_Camera.m_Rotation.y =
+                        g_Camera.m_Rotation.y + angleDelta;
+                } else {
+                    g_Camera.m_Rotation.y = 0;
+                }
+            } else {
+                count = g_DrawUpdateState.field_00;
+
+                if (count < 0x1F) {
+                    g_DrawUpdateState.field_00 = count + 1;
+                    D_80066F68 = (count + 1) << 3;
+                }
+            }
+
+            counter = &g_DrawUpdateState.field_00;
+
+            if (*counter < 0x20) {
+                (*counter)++;
+            }
+
+            if (*counter != 0x20) {
+                break;
+            }
+
+            if (D_80066EEC <= 0) {
+                break;
+            }
+
+            if (func_80013690() != 0) {
+                break;
+            }
+
+            func_8004D158(0x1C000);
+
+            baseAddress = D_80069998;
+
+            D_80067170 = 0x16000;
+            g_DrawUpdateState.field_04 = 1;
+            *counter = 0;
+            D_80069A0C = baseAddress + 0x16000;
+            break;
+
+        case 1:
+        case 2:
+        case 3:
+            func_titlescreen_and_loading_80071BD4();
+            break;
+
+        case 4: {
+            int *counter4;
+            int transitionResult;
+
+            if (g_DrawUpdateState.field_00 == 0) {
+                while (D_80066EEC >= 0) {
+                    func_8001D658();
+                }
+
+                func_8001B3C8(&D_80067414, 0, 0x248);
+                func_8001B3C8(&unsavedData, 0, 0x248);
+
+                if (D_800632AC[D_80066F54] == 0) {
+                    func_800171BC();
+                } else {
+                    func_80030A6C();
+                    func_8001C734(D_8006B294);
+
+                    tableOffset = D_80060140[D_80066F54] << 3;
+
+                    resourceOffset =
+                        *(int *)((char *)&D_80064DE4 + tableOffset);
+
+                    resourceSize =
+                        *(unsigned short *)((char *)&D_80064DEA + tableOffset);
+
+                    sourceOffset =
+                        *(unsigned short *)((char *)&D_80064DE8 + tableOffset);
+
+                    resource = (char *)D_80066D44 + resourceOffset;
+
+                    func_80012C1C(
+                        resource,
+                        resource + sourceOffset,
+                        resourceSize
+                    );
+
+                    if (D_80066EE4 != 0) {
+                        VecCopy(
+                            &g_Spyro.m_Position,
+                            (Vector3D *)&D_8006B2B8
+                        );
+
+                        g_Spyro.m_Vector_0x64.z = D_8006B2D0;
+
+                        func_800351D8(0x10);
+                        func_8001E2E4(&D_80061718);
+
+                        g_Camera.m_UseDirectCameraPosition = 1;
+                        g_Camera.m_DisableObjectCollisionChecks = 1;
+                        g_Camera.m_0x142 = 0;
+
+                        func_80031B94(
+                            (Vector3D *)((char *)&D_8006B2B8 + 0xC)
+                        );
+
+                        func_8001D87C();
+                    }
+                }
+            }
+
+            counter4 = &g_DrawUpdateState.field_00;
+            count = *counter4 + 1;
+            *counter4 = count;
+
+            if (count < 9) {
+                D_80066F68 = (8 - count) << 5;
+            }
+
+            if (D_80066EE4 == 0) {
+                break;
+            }
+
+            func_8002E304();
+
+            if (*counter4 >= 0xA) {
+                transitionResult = func_80031B94(&D_8006B2C4);
+
+                g_Spyro.m_Rotation_0x0C.roll = 0;
+                g_Spyro.m_Rotation_0x0C.pitch = 0;
+
+                func_8001D87C();
+
+                if (transitionResult == 0) {
+                    func_800351D8(0);
+
+                    D_800681C8 = 3;
+                    g_DrawUpdateState.field_04 = 2;
+                    *counter4 = 0;
+                    g_DrawUpdateState.field_0C = 0;
+                    D_80066F68 = 0;
+                    D_800670C8 = 1;
+                }
+            }
+
+            g_Spyro.m_0x1E = 0x20;
+            break;
+        }
+
+        default:
+            break;
+    }
+}
 
 // https://decomp.me/scratch/ESf4v
 //INCLUDE_ASM("asm/nonmatchings/update", func_8001A290);
