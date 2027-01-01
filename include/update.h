@@ -300,7 +300,7 @@ extern int D_8006B290;
 extern void *D_8006B294;
 
 extern int D_8006B2A0;
-extern unsigned char *D_8006B2A8;
+//extern unsigned char *D_8006B2A8; // TODO: This type needs fixing across update.c, init.h, loaders.h
 extern int D_8006B2B4;
 extern Vector3D D_8006B2B8;
 extern int D_8006B2BC;

@@ -1057,7 +1057,7 @@ void func_800176A4(void) {
                 } else {
                     D_80067E08 = 0;
                     D_80067E0C = 0;
-                    D_80067E70 = D_8006B2A8 + 0x1800;
+                    D_80067E70 = (unsigned char *)(D_8006B2A8 + 0x1800);
                     func_titlescreen_and_loading_8007CC68();
                 }
 

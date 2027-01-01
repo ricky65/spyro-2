@@ -27,6 +27,6 @@ typedef struct {
     int* D_8006B2AC; // ptr
     int* D_8006B2B0;
 } LoadingData;
-extern LoadingData loadingData; //D_8006B2AC
+extern LoadingData loadingData; //D_8006B284
 
 #endif
