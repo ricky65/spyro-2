@@ -79,7 +79,288 @@ void func_800159C8(void) {
 }
 
 // https://decomp.me/scratch/9wXTs
-INCLUDE_ASM("asm/nonmatchings/update", func_80015BE4);
+//INCLUDE_ASM("asm/nonmatchings/update", func_80015BE4);
+void func_80015BE4(
+    Moby *moby,
+    int arg1,
+    int arg2
+) {
+    unsigned char *resourceData;
+    unsigned char *textCursor;
+    unsigned char *wordStart;
+    unsigned char *soundRecord;
+    unsigned char *soundData;
+
+    TextResourceHeader *resourceHeader;
+
+    char formattedText[8];
+
+    int savedValue;
+    int soundIndex;
+    int markerIndex;
+
+    int characterCode;
+    int glyphWidth;
+    int horizontalOffset;
+    int verticalOffset;
+    int lineIndex;
+    int formatIndex;
+    int formattedCharIndex;
+
+    short linkIndex;
+    short soundValue;
+
+    resourceData = moby->mobyTag;
+
+    D_800670DC = arg1;
+    D_80067120 = arg2;
+
+    resourceData[7] = 0;
+
+    if (D_800681C8 != 1) {
+        D_80067134 = 0;
+    } else {
+        D_80067134 = D_800681C8;
+    }
+
+    savedValue = D_80067144;
+
+    D_800681C8 = 1;
+    D_8006704C = 1;
+    D_80067130 = 0;
+    D_80066F78 = moby;
+    D_8006706C = 0;
+    D_80066EF0 = 0;
+    D_80066EF4 = 0;
+    D_80067094 = 0;
+    D_80066F7C = 0;
+    D_80066FE4 = 0;
+    D_800670B8 = 0;
+    D_8006714C = 0;
+    D_80066F10 = 0;
+    D_80066F48 = 0;
+    D_8006713C = 0;
+    D_80066F08 = 0;
+    D_80066FCC = 0;
+    D_80067164 = 0;
+    D_80066FE8 = -1;
+    D_80066F94 = 0;
+    D_80067104 = 0;
+    D_80067138 = savedValue;
+
+    func_800539A8();
+    func_8003A0D8(moby);
+
+    /* Select the active entry from the text resource. */
+    resourceHeader = (TextResourceHeader *)resourceData;
+    resourceHeader->field_04 = resourceHeader->field_02;
+    resourceData = resourceHeader->entryPointers[resourceHeader->field_02];
+
+    /* Check for an optional sound record associated with this entry. */
+    D_8006703C = 0xFF;
+
+    if (resourceData[1] == 0x28) {
+        soundIndex = resourceData[2] - 1;
+
+        D_8006703C = soundIndex;
+
+        if (D_80067144 != 0) {
+            soundRecord = (unsigned char *)(
+                (soundIndex * 8) + (unsigned int)D_80066F20
+            );
+
+            soundData = (unsigned char *)D_80066D44 +
+                *(int *)(soundRecord + 4);
+
+            func_80012C58(
+                soundData,
+                soundData + *(short *)(soundRecord + 2),
+                *(short *)soundRecord
+            );
+        } else {
+            D_8006703C = 0xFF;
+        }
+    }
+
+    if (D_8006703C == 0xFF) {
+        D_80067138 = 0;
+    }
+
+    horizontalOffset = 0;
+    verticalOffset = 0;
+
+    /* Skip the entry header to reach the text bytes. */
+    resourceData += resourceData[0];
+    textCursor = resourceData;
+    wordStart = resourceData;
+
+    D_8006A8CC[0] = resourceData;
+
+    /*
+     * Parse text, control characters, links and formatting markers.
+     *
+     * 0xFF terminates the text.
+     * 0x20 represents a space.
+     * 0x40 consumes an additional byte.
+     * 0x26 introduces a link.
+     * 0x5C introduces a line break.
+     * 0x5E introduces a formatting marker.
+     */
+    if (*textCursor != 0) {
+        while (*textCursor != 0) {
+            characterCode = *textCursor;
+
+            if (characterCode == 0xFF) {
+                break;
+            }
+
+            if (characterCode == 0x20) {
+                horizontalOffset += 0xB;
+                verticalOffset = 0;
+                wordStart = textCursor + 1;
+
+            } else if (characterCode == 0x40) {
+                textCursor++;
+
+            } else {
+                /*
+                 * Links and explicit line breaks share line-start
+                 * handling. Links additionally register their pointer.
+                 */
+                if (characterCode == 0x26 || characterCode == 0x5C) {
+                    if (characterCode == 0x26) {
+                        linkIndex = D_80066F10;
+                        D_80066F10 = linkIndex + 1;
+
+                        D_8006A8B4[linkIndex] = textCursor + 1;
+
+                        if (textCursor[1] == 0x5B) {
+                            D_80066F08 = 1;
+
+                            /*
+                             * Preserve the repeated pointer-table write
+                             * for the bracketed link form.
+                             */
+                            D_8006A8B4[D_80066F10 - 1] =
+                                textCursor + 1;
+                        }
+                    }
+
+                    verticalOffset = 0;
+                    horizontalOffset = 0;
+
+                    D_8006706C++;
+
+                    D_8006A8CC[D_8006706C] = textCursor + 1;
+                    D_8006ABA8[D_8006706C] =
+                        textCursor + 1 - resourceData;
+
+                } else if (characterCode == 0x5E) {
+                    /*
+                     * Record a run of formatting markers for later
+                     * expansion into formatted text.
+                     */
+                    markerIndex = D_80066FE4;
+
+                    wordStart = textCursor;
+                    horizontalOffset += 0xC;
+
+                    D_80067058[markerIndex] = textCursor;
+                    D_80067050[markerIndex] = 1;
+
+                    textCursor++;
+                    verticalOffset = 0xC;
+
+                    if (*textCursor == 0x5E) {
+                        while (*textCursor == 0x5E) {
+                            horizontalOffset += 0xC;
+                            textCursor++;
+
+                            D_80067050[markerIndex]++;
+                            verticalOffset += 0xC;
+                        }
+                    }
+
+                    D_80066FE4++;
+
+                } else {
+                    glyphWidth = D_800636A5[characterCode * 2] & 0xF;
+
+                    horizontalOffset += glyphWidth;
+                    verticalOffset += glyphWidth;
+                }
+
+                /*
+                 * Start a new line when the accumulated horizontal
+                 * offset reaches the wrapping threshold.
+                 */
+                if (horizontalOffset >= 0x1B3) {
+                    if (D_80066F10 != 0) {
+                        D_8006A8B4[D_80066F10++] = wordStart;
+                    }
+
+                    horizontalOffset = verticalOffset;
+                    D_8006706C++;
+                    lineIndex = D_8006706C;
+
+                    D_8006A8CC[lineIndex] = wordStart;
+                    D_8006ABA8[lineIndex] =
+                        wordStart - resourceData;
+                }
+            }
+
+            textCursor++;
+        }
+    }
+
+    /* Finalise the text-length and line-offset information. */
+    D_8006706C++;
+
+    D_8006ABA8[D_8006706C] = textCursor - resourceData;
+
+    D_8006706C -= D_80066F10;
+
+    D_80066EF4 = D_8006ABA8[D_8006706C];
+
+    /*
+     * Expand the recorded formatting markers and copy their generated
+     * strings into the corresponding positions in the text buffer.
+     */
+    for (formatIndex = 0; formatIndex < D_80066FE4; formatIndex++) {
+        func_800594AC(
+            formattedText,
+            D_80066EC0,
+            D_80066F6C[formatIndex]
+        );
+
+        formattedCharIndex = 0;
+
+        while (formattedText[formattedCharIndex] != 0) {
+            D_80067058[formatIndex][formattedCharIndex] =
+                formattedText[formattedCharIndex];
+
+            formattedCharIndex++;
+        }
+    }
+
+    D_800670A0 = 5;
+
+    if (D_80067138 != 0 || !(D_800670A0 < D_8006706C)) {
+        D_80067098 = D_80066EF4;
+    } else {
+        D_80067098 = D_8006ABA8[5];
+    }
+
+    if (D_80067144 != 0) {
+        soundIndex = D_8006703C;
+
+        soundValue = *(short *)(
+            (char *)D_80066F20 + soundIndex * 8 + 2
+        );
+
+        D_80066F64 = (soundValue * 2) / 5;
+    }
+}
 
 // https://decomp.me/scratch/vIPgv
 //INCLUDE_ASM("asm/nonmatchings/update", func_800161C8);

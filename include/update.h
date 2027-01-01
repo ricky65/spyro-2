@@ -2,6 +2,30 @@
 #define __UPDATE_H
 
 /*
+ * Type definitions
+ */
+
+typedef struct {
+    unsigned char field_00;
+    unsigned char field_01;
+    unsigned char field_02;
+    unsigned char field_03;
+    unsigned char field_04;
+    unsigned char field_05;
+    unsigned char field_06;
+    unsigned char field_07;
+    unsigned char field_08[8];
+    unsigned char *entryPointers[1];
+} TextResourceHeader;
+
+typedef struct {
+    short field_00; // 0x00
+    short field_02; // 0x02
+    int field_04;   // 0x04
+} SoundResourceEntry;
+
+
+/*
  * Function declarations
  */
 
@@ -66,6 +90,8 @@ extern char D_80063264;
 extern unsigned char D_80063278[20];
 extern unsigned char D_800632AC[32];
 
+extern unsigned char D_800636A5[255];
+
 extern unsigned char D_80063EA0[32];
 
 extern unsigned char D_8006418A;
@@ -100,6 +126,8 @@ extern unsigned char D_80066E65;
 extern unsigned char D_80066E66;
 extern unsigned char D_80066E72[];
 
+extern char D_80066EC0[4]; // "%d"
+
 extern int D_80066EE4;
 extern short D_80066EE8;
 extern int D_80066EEC;
@@ -114,6 +142,7 @@ extern unsigned char D_80066F08;
 extern short D_80066F0C;
 extern short D_80066F10;
 extern Moby *D_80066F14;
+extern SoundResourceEntry *D_80066F20;
 
 extern int D_80066F34;
 extern short D_80066F48;
@@ -122,6 +151,7 @@ extern int D_80066F5C;
 extern int D_80066F60;
 extern int D_80066F64;
 extern int D_80066F68;
+extern int D_80066F6C[3];
 
 extern Moby *D_80066F78;
 extern unsigned char D_80066F7C;
@@ -130,6 +160,7 @@ extern void (*D_80066F8C)(void);
 extern int D_80066F90;
 extern int D_80066F94;
 extern int D_80066FBC;
+extern int D_80066FCC;
 
 extern int D_80066FD0;
 extern int D_80066FE4;
@@ -179,6 +210,7 @@ extern void (*D_800670FC)(int, int, Moby *, int);
 /* 0x800671xx */
 
 extern int D_80067100;
+extern int D_80067104;
 extern int D_80067108;
 extern int D_80067118;
 extern int D_8006711C;
@@ -269,6 +301,12 @@ extern char D_800699B7;
 extern int D_80069A0C;
 
 
+/* 0x8006A8xx */
+
+extern unsigned char *D_8006A8B4[6];
+extern unsigned char *D_8006A8CC[20];
+
+
 /* 0x8006AAxx */
 
 extern int D_8006AA1C[3];
@@ -278,6 +316,7 @@ extern int D_8006AA1C[3];
 
 extern short D_8006ABA8[];
 extern short D_8006ABAA[];
+extern short D_8006ABB2;
 
 
 /* 0x8006B0xx */
