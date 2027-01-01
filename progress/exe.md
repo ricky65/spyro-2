@@ -335,7 +335,7 @@
 
 <!-- update.c -->
 - [x] func_800159C8
-- [ ] func_80015BE4
+- [x] func_80015BE4
 - [x] func_800161C8
 - [x] func_80016328
 - [x] func_80017164
