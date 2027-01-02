@@ -24,6 +24,28 @@ typedef struct {
     int field_04;   // 0x04
 } SoundResourceEntry;
 
+typedef struct {
+    Vector3D field_00;          // 0x00
+    unsigned char pad_0C[0x0C];
+    Vector3D position;          // 0x18
+    unsigned char pad_24[0x0C];
+    Vector3D field_30;          // 0x30
+    unsigned char pad_3C[6];
+    unsigned char field_42;     // 0x42
+    unsigned char pad_43;
+} CameraRecord;                 // 0x44
+
+typedef struct {
+    Vector3D position;          // 0x00
+    Vector3D offset;            // 0x0C
+    short field_18;             // 0x18
+    unsigned char pad_1A[2];    // 0x1A
+    Vector3D cameraStart;       // 0x1C
+    Vector3D cameraEnd;         // 0x28
+    short cameraRotationZ;      // 0x34
+    short angle;                // 0x36
+    int angleDistance;          // 0x38
+} CameraTransitionData;         // 0x3C
 
 /*
  * Function declarations
@@ -137,7 +159,7 @@ extern int D_80066EF4;
 
 /* 0x80066Fxx */
 
-extern int D_80066F00;
+extern CameraRecord *D_80066F00;
 extern unsigned char D_80066F08;
 extern short D_80066F0C;
 extern short D_80066F10;
@@ -340,19 +362,11 @@ extern void *D_8006B294;
 
 extern int D_8006B2A0;
 //extern unsigned char *D_8006B2A8; // TODO: This type needs fixing across update.c, init.h, loaders.h
-extern int D_8006B2B4;
-extern Vector3D D_8006B2B8;
-extern int D_8006B2BC;
-extern Vector3D D_8006B2C4;
-extern int D_8006B2C8;
 
-extern short D_8006B2D0;
-extern short D_8006B2EC;
-extern short D_8006B2EE;
-extern int D_8006B2F0;
+extern int D_8006B2B4;
+extern CameraTransitionData D_8006B2B8;
 extern int D_8006B2F8;
 extern int D_8006B2FC;
-
 
 /*
  * Other globals

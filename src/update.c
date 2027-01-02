@@ -7,6 +7,7 @@
 #include "cheat.h"
 
 void func_800175A4(void);
+void func_80019928(int index);
 void func_8001A6F8(void);
 void func_8001B050(enum UpdateFlags);
 
@@ -2479,14 +2480,128 @@ void func_80019364(void) {
 }
 
 // https://decomp.me/scratch/cLZw3
-INCLUDE_ASM("asm/nonmatchings/update", func_80019928);
+//INCLUDE_ASM("asm/nonmatchings/update", func_80019928);
+void func_80019928(int index) {
+    Vector3D transitionOffset;
+    int transitionAngle;
+    int referenceAngle;
+    int angleDelta;
+
+    if (index >= 0) {
+        // Determine the transition direction relative to Spyro.
+        transitionAngle = Atan2(
+            D_80066F00[index].field_30.x -
+                D_80066F00[index].field_00.x,
+            D_80066F00[index].field_30.y -
+                D_80066F00[index].field_00.y,
+            1
+        );
+
+        referenceAngle = Atan2(
+            g_Spyro.m_Position.x -
+                D_80066F00[index].position.x,
+            g_Spyro.m_Position.y -
+                D_80066F00[index].position.y,
+            1
+        );
+
+        angleDelta = AngleDifference12Bit(transitionAngle, referenceAngle);
+
+        // Choose one of the two perpendicular transition directions.
+        transitionAngle = (angleDelta < 0)
+            ? (transitionAngle - 0x400) & 0xFFF
+            : (transitionAngle + 0x400) & 0xFFF;
+
+        transitionOffset.x = Cos(transitionAngle) >> 1;
+        transitionOffset.y = Sin(transitionAngle) >> 1;
+        transitionOffset.z = -0x3E8;
+
+        // Set up the transition position and camera endpoints.
+        VecAdd(
+            &D_8006B2B8.position,
+            &D_80066F00[index].position,
+            &transitionOffset
+        );
+
+        VecCopy(
+            &D_8006B2B8.offset,
+            &transitionOffset
+        );
+
+        transitionOffset.x = -transitionOffset.x >> 2;
+        transitionOffset.y = -transitionOffset.y >> 2;
+
+        VecCopy(
+            &D_8006B2B8.cameraStart,
+            &g_Camera.m_Position
+        );
+
+        VecAdd(
+            &D_8006B2B8.cameraEnd,
+            &D_80066F00[index].position,
+            &transitionOffset
+        );
+
+        D_8006B2B8.cameraRotationZ = g_Camera.m_Rotation.z;
+        D_8006B2B8.angle = transitionAngle;
+
+        referenceAngle = Atan2(
+            D_80066F00[index].position.x - g_Camera.m_Position.x,
+            D_80066F00[index].position.y - g_Camera.m_Position.y,
+            1
+        );
+
+        VecSub(
+            &transitionOffset,
+            &D_8006B2B8.cameraStart,
+            &D_8006B2B8.cameraEnd
+        );
+
+        angleDelta = AngleDistance12Bit(transitionAngle, referenceAngle);
+
+        // Scale the angular distance by the camera travel distance.
+        D_8006B2B8.angleDistance =
+            (angleDelta * VecMagnitude(&transitionOffset, 0)) >> 11;
+
+        if (D_8006B2B8.angleDistance < 0x190) {
+            D_8006B2B8.angleDistance = 0;
+        }
+
+        D_8006B2B4 = index;
+        D_8006B2F8 = 0;
+
+        if (D_80066EE4 == 0) {
+            D_8006715C = D_80064B84[D_80066F54];
+        } else {
+            D_8006715C = D_80066F00[index].field_42;
+        }
+
+        g_DrawUpdateState.field_0C = 0;
+    } else {
+        D_8006715C = D_80064B84[D_80066F54];
+        g_DrawUpdateState.field_0C = 1;
+    }
+
+    // Reset the remaining draw/update state.
+    D_8006B2FC = 0;
+    g_DrawUpdateState.field_04 = 0;
+    g_DrawUpdateState.field_00 = 0;
+    D_80066EEC = 0;
+    D_80067E04 = 0;
+    D_800681C8 = 7;
+
+    func_800539A8();
+    func_80050AAC();
+
+    D_80068304 = 1;
+}
 
 // https://decomp.me/scratch/oQ837
 //INCLUDE_ASM("asm/nonmatchings/update", func_80019C40);
 void func_80019C40(void) {
     Vector3D interpolationDelta;
-    Vector3D *startPosition;
-    Vector3D *endPosition;
+    Vector3D *cameraStartPosition;
+    Vector3D *cameraEndPosition;
     char *resource;
     int *counter;
     int count;
@@ -2511,9 +2626,9 @@ void func_80019C40(void) {
 
                 func_8002E304();
 
-                if (func_80031B94(&D_8006B2B8) < 0x400) {
-                    D_8006B2B8.x += D_8006B2C4.x;
-                    D_8006B2BC += D_8006B2C8;
+                if (func_80031B94(&D_8006B2B8.position) < 0x400) {
+                    D_8006B2B8.position.x += D_8006B2B8.offset.x;
+                    D_8006B2B8.position.y += D_8006B2B8.offset.y;
                 }
 
                 g_Spyro.m_0x1E++;
@@ -2522,16 +2637,13 @@ void func_80019C40(void) {
                     g_Spyro.m_0x1E = 0x40;
                 }
 
-                startPosition =
-                    (Vector3D *)((char *)&D_8006B2B8 + 0x1C);
-
-                endPosition =
-                    (Vector3D *)((char *)&D_8006B2B8 + 0x28);
+                cameraStartPosition = &D_8006B2B8.cameraStart;
+                cameraEndPosition = &D_8006B2B8.cameraEnd;
 
                 VecSub(
                     &interpolationDelta,
-                    endPosition,
-                    startPosition
+                    cameraEndPosition,
+                    cameraStartPosition
                 );
 
                 VecMult(
@@ -2548,20 +2660,20 @@ void func_80019C40(void) {
 
                 VecAdd(
                     &g_Camera.m_Position,
-                    startPosition,
+                    cameraStartPosition,
                     &interpolationDelta
                 );
 
                 g_Camera.m_Position.x -=
-                    (((Cos(D_8006B2EE) * D_8006B2F0) >> 12)
+                    (((Cos(D_8006B2B8.angle) * D_8006B2B8.angleDistance) >> 12)
                     * D_80061BD8[g_DrawUpdateState.field_00 * 4]) >> 12;
 
                 g_Camera.m_Position.y -=
-                    (((Sin(D_8006B2EE) * D_8006B2F0) >> 12)
+                    (((Sin(D_8006B2B8.angle) * D_8006B2B8.angleDistance) >> 12)
                     * D_80061BD8[g_DrawUpdateState.field_00 * 4]) >> 12;
 
                 value =
-                    AngleDifference12Bit(D_8006B2EE, D_8006B2EC)
+                    AngleDifference12Bit(D_8006B2B8.angle, D_8006B2B8.cameraRotationZ)
                     * g_DrawUpdateState.field_00;
 
                 if (value < 0) {
@@ -2571,7 +2683,7 @@ void func_80019C40(void) {
                 value >>= 5;
 
                 g_Camera.m_Rotation.z =
-                    (D_8006B2EC + value) & 0xFFF;
+                    (D_8006B2B8.cameraRotationZ + value) & 0xFFF;
 
                 if (g_DrawUpdateState.field_00 < 0x20) {
                     angleDelta = AngleDifference12Bit(
@@ -2669,10 +2781,10 @@ void func_80019C40(void) {
                     if (D_80066EE4 != 0) {
                         VecCopy(
                             &g_Spyro.m_Position,
-                            (Vector3D *)&D_8006B2B8
+                            &D_8006B2B8.position
                         );
 
-                        g_Spyro.m_Vector_0x64.z = D_8006B2D0;
+                        g_Spyro.m_Vector_0x64.z = D_8006B2B8.field_18;
 
                         func_800351D8(0x10);
                         func_8001E2E4(&D_80061718);
@@ -2681,9 +2793,7 @@ void func_80019C40(void) {
                         g_Camera.m_DisableObjectCollisionChecks = 1;
                         g_Camera.m_0x142 = 0;
 
-                        func_80031B94(
-                            (Vector3D *)((char *)&D_8006B2B8 + 0xC)
-                        );
+                        func_80031B94(&D_8006B2B8.offset);
 
                         func_8001D87C();
                     }
@@ -2705,7 +2815,7 @@ void func_80019C40(void) {
             func_8002E304();
 
             if (*counter4 >= 0xA) {
-                transitionResult = func_80031B94(&D_8006B2C4);
+                transitionResult = func_80031B94(&D_8006B2B8.offset);
 
                 g_Spyro.m_Rotation_0x0C.roll = 0;
                 g_Spyro.m_Rotation_0x0C.pitch = 0;
@@ -3112,6 +3222,7 @@ void func_8001AC20(void) {
     func_titlescreen_and_loading_80079DF0();
 }
 
+// https://decomp.me/scratch/7z0r9
 INCLUDE_ASM("asm/nonmatchings/update", func_8001AC40);
 
 INCLUDE_ASM("asm/nonmatchings/update", func_8001AF18);
